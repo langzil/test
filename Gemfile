@@ -64,3 +64,7 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
 end
+
+# hosting on Heroku
+gem 'jsbundling-rails'
+gem 'cssbundling-rails'
