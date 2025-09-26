@@ -1,8 +1,44 @@
-# Omakase Ruby styling for Rails
-inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+# Inherit the auto-generated excludes for existing offenses
+inherit_from:
+  - .rubocop_todo.yml
 
-# Overwrite or add rules to create your own house style
-#
-# # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`
-# Layout/SpaceInsideArrayLiteralBrackets:
-#   Enabled: false
+# Base Rails style (Omakase)
+inherit_gem:
+  rubocop-rails-omakase: rubocop.yml
+
+AllCops:
+  NewCops: enable
+  TargetRubyVersion: 3.2
+  Exclude:
+    - 'bin/**/*'
+    - 'db/**/*'
+    - 'config/**/*'
+    - 'node_modules/**/*'
+    - 'tmp/**/*'
+    - 'vendor/**/*'
+
+# === Project house rules ===
+
+# Enforce 5-space indentation (new/changed code must comply)
+Layout/IndentationWidth:
+  Width: 5
+
+# Reasonable line length for PR readability
+Layout/LineLength:
+  Max: 100
+
+# Don’t require top-level class/module docs
+Style/Documentation:
+  Enabled: false
+
+# Keep large specs/configs from tripping this cop
+Metrics/BlockLength:
+  Exclude:
+    - 'spec/**/*'
+    - 'config/**/*'
+
+# Naming sanity checks
+Naming/MethodName:
+  EnforcedStyle: snake_case
+Naming/ClassAndModuleCamelCase:
+  Enabled: true
