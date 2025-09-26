@@ -66,5 +66,5 @@ group :test do
 end
 
 # hosting on Heroku
-gem 'jsbundling-rails'
-gem 'cssbundling-rails'
+gem "jsbundling-rails"
+gem "cssbundling-rails"
