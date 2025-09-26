@@ -66,7 +66,7 @@ group :test do
 end
 
 # database seeding and exporting
-gem 'yaml_db'
+gem "yaml_db"
 
 # hosting on Heroku
 gem "cssbundling-rails"
