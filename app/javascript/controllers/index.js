@@ -4,7 +4,7 @@
 // eagerLoadControllersFrom("controllers", application)
 
 import { Application } from "@hotwired/stimulus"
-import { definitionsFromContext } from "@hotwired/stimulus-loading"
+import { definitionsFromContext } from "./stimulus-loading"
 
 const application = Application.start()
 const context = require.context("./", true, /\.js$/)

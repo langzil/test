@@ -65,5 +65,8 @@ group :test do
   gem "selenium-webdriver"
 end
 
+# database seeding and exporting
+gem 'yaml_db'
+
 # hosting on Heroku
 gem "cssbundling-rails"
