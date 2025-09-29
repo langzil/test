@@ -4,13 +4,43 @@
 
 <h1>Events</h1>
 
-<div id="events">
-  <% @events.each do |event| %>
-    <%= render event %>
-    <p>
-      <%= link_to "Show this event", event %>
-    </p>
-  <% end %>
-</div>
+<table class="events-table">
+  <thead>
+    <tr>
+      <th>Event Name</th>
+      <th>Location</th>
+      <th>Info</th>
+      <th>Type</th>
+      <th>Start</th>
+      <th>Finish</th>
+      <th>Speaker</th>
+      <th>Points</th>
+      <th>Visibility</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @events.each do |event| %>
+      <tr>
+        <td><%= event.event_name %></td>
+        <td><%= event.event_location %></td>
+        <td><%= event.event_info %></td>
+        <td><%= event.event_type %></td>
+        <td><%= event.event_start %></td>
+        <td><%= event.event_finish %></td>
+        <td><%= event.speaker_name %></td>
+        <td><%= event.event_points %></td>
+        <td class="is-public" style="color: <%= event.is_public ? 'green' : 'red' %>">
+          <%= event.is_public ? "Public" : "Private" %>
+        </td>
+        <td>
+          <%= link_to "Show", event_path(event), class: "action-link" %> |
+          <%= link_to "Edit", edit_event_path(event), class: "action-link" %> |
+          <%= link_to "Delete", event, method: :delete, data: { confirm: "Are you sure?" }, class: "action-link delete" %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
 
-<%= link_to "New event", new_event_path %>
+<%= link_to "New Event", new_event_path, class: "new-event-button" %>
