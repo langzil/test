@@ -1,37 +1,59 @@
-<%= form_with(model: event) do |form| %>
+<%= form_with(model: event) do |f| %>
   <% if event.errors.any? %>
-    <div style="color: red">
+    <div id="error_explanation">
       <h2><%= pluralize(event.errors.count, "error") %> prohibited this event from being saved:</h2>
-
-      <ul>
-        <% event.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
+      <ul><% event.errors.full_messages.each { |m| %><li><%= m %></li><% } %></ul>
     </div>
   <% end %>
 
   <div>
-    <%= form.label :event_name, style: "display: block" %>
-    <%= form.text_field :event_name %>
+    <%= f.label :event_name %><br>
+    <%= f.text_field :event_name %>
   </div>
 
   <div>
-    <%= form.label :time, style: "display: block" %>
-    <%= form.datetime_field :time %>
+    <%= f.label :event_type %><br>
+    <%= f.select :event_type,
+        options_for_select(Event::EVENT_TYPES, event.event_type),
+        { prompt: "Select event type" } %>
   </div>
 
   <div>
-    <%= form.label :location, style: "display: block" %>
-    <%= form.text_field :location %>
+    <%= f.label :event_location %><br>
+    <%= f.text_field :event_location %>
   </div>
 
   <div>
-    <%= form.label :description, style: "display: block" %>
-    <%= form.textarea :description %>
+    <%= f.label :event_info %><br>
+    <%= f.text_area :event_info %>
   </div>
 
   <div>
-    <%= form.submit %>
+    <%= f.label :event_start %><br>
+    <%= f.datetime_field :event_start %>
+  </div>
+
+  <div>
+    <%= f.label :event_finish %><br>
+    <%= f.datetime_field :event_finish %>
+  </div>
+
+  <div>
+    <%= f.label :speaker_name %><br>
+    <%= f.text_field :speaker_name %>
+  </div>
+
+  <div>
+    <%= f.label :event_points %><br>
+    <%= f.number_field :event_points, in: 0..1000, step: 1 %>
+  </div>
+
+  <div>
+    <%= f.label :is_public %>
+    <%= f.check_box :is_public %>
+  </div>
+
+  <div>
+    <%= f.submit %>
   </div>
 <% end %>

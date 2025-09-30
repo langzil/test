@@ -14,8 +14,6 @@
       <th>Start</th>
       <th>Finish</th>
       <th>Speaker</th>
-      <th>Points</th>
-      <th>Visibility</th>
       <th>Actions</th>
     </tr>
   </thead>
@@ -29,12 +27,8 @@
         <td><%= event.event_start %></td>
         <td><%= event.event_finish %></td>
         <td><%= event.speaker_name %></td>
-        <td><%= event.event_points %></td>
-        <td class="is-public" style="color: <%= event.is_public ? 'green' : 'red' %>">
-          <%= event.is_public ? "Public" : "Private" %>
-        </td>
         <td>
-          <%= link_to "Show", event_path(event), class: "action-link" %> |
+          <%= link_to "Show More", event_path(event), class: "action-link" %> |
           <%= link_to "Edit", edit_event_path(event), class: "action-link" %> |
           <%= link_to "Delete", event, method: :delete, data: { confirm: "Are you sure?" }, class: "action-link delete" %>
         </td>

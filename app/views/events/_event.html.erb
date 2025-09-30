@@ -1,22 +1,13 @@
-<div id="<%= dom_id event %>">
-  <p>
-    <strong>Event name:</strong>
-    <%= event.event_name %>
-  </p>
-
-  <p>
-    <strong>Time:</strong>
-    <%= event.event_start %>
-  </p>
-
-  <p>
-    <strong>Location:</strong>
-    <%= event.event_location %>
-  </p>
-
-  <p>
-    <strong>Description:</strong>
-    <%= event.event_info %>
-  </p>
-
-</div>
+<article id="<%= dom_id(event) %>">
+  <p><strong>Event name:</strong> <%= event.event_name %></p>
+  <p><strong>Event type:</strong> <%= event.event_type %></p>
+  <p><strong>Location:</strong> <%= event.event_location %></p>
+  <p><strong>Description:</strong> <%= simple_format(event.event_info) %></p>
+  <p><strong>Start:</strong> <%= l(event.event_start, format: :long) if event.event_start %></p>
+  <p><strong>Finish:</strong> <%= l(event.event_finish, format: :long) if event.event_finish %></p>
+  <% if event.event_type == "Speaker Event" && event.speaker_name.present? %>
+    <p><strong>Speaker:</strong> <%= event.speaker_name %></p>
+  <% end %>
+  <p><strong>Points:</strong> <%= event.event_points %></p>
+  <p><strong>Public:</strong> <%= event.is_public ? "Yes" : "No" %></p>
+</article>
