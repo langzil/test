@@ -65,6 +65,16 @@ class EventsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def event_params
-      params.expect(event: [ :event_name, :time, :location, :description ])
-    end
+    params.require(:event).permit(
+      :event_name,
+      :event_location,
+      :event_info,
+      :event_type,
+      :event_start,
+      :event_finish,
+      :speaker_name,
+      :event_points,
+      :is_public
+    )
+  end
 end
