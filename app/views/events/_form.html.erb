@@ -11,7 +11,7 @@
   <div class="max-w-xl mx-auto space-y-5">
     <div>
       <%= f.label :event_name, "Event name", class: "form-label" %>
-      <%= f.text_field :event_name, class: "form-input", required: true %>
+      <%= f.text_field :event_name, class: "form-input", id: "event_name", required: true %>
     </div>
 
     <div>
@@ -24,22 +24,22 @@
 
     <div>
       <%= f.label :event_location, "Event location", class: "form-label" %>
-      <%= f.text_field :event_location, class: "form-input", required: true %>
+      <%= f.text_field :event_location, class: "form-input", id: "event_location", required: true %>
     </div>
 
     <div>
       <%= f.label :event_info, "Event info", class: "form-label" %>
-      <%= f.text_area :event_info, class: "form-textarea", required: true %>
+      <%= f.text_area :event_info, class: "form-textarea", id: "event_info", required: true %>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>
         <%= f.label :event_start, "Event start", class: "form-label" %>
-        <%= f.datetime_field :event_start, class: "form-input", required: true %>
+        <%= f.datetime_field :event_start, class: "form-input", id: "event_start", required: true %>
       </div>
       <div>
         <%= f.label :event_finish, "Event finish", class: "form-label" %>
-        <%= f.datetime_field :event_finish, class: "form-input", required: true %>
+        <%= f.datetime_field :event_finish, class: "form-input", id: "event_finish", required: true %>
       </div>
     </div>
 
@@ -50,7 +50,7 @@
 
     <div>
       <%= f.label :event_points, "Event points", class: "form-label" %>
-      <%= f.number_field :event_points, class: "form-number", step: 1, min: 0, required: true %>
+      <%= f.number_field :event_points, class: "form-number", step: 1, min: 0, id: "event_points", required: true %>
     </div>
 
     <div class="flex items-center gap-2">
