@@ -5,12 +5,12 @@ RSpec.describe Event, type: :model do
   let(:valid_attrs) do
     {
       event_name:      'YAF Kickoff',
-      event_type:      Event::EVENT_TYPES.first, 
+      event_type:      Event::EVENT_TYPES.first,
       event_location:  'MSC 2406',
       event_info:      'Meet the officers, free snacks!',
       event_start:     Time.zone.parse('2025-10-05 18:00'),
       event_finish:    Time.zone.parse('2025-10-05 19:30'),
-      speaker_name:    'Dr. Rivera',              
+      speaker_name:    'Dr. Rivera',
       event_points:    10,
       is_public:       true
     }

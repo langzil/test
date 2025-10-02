@@ -74,8 +74,8 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
-  #Easy installation and use of web drivers to run system tests with browsers
-  gem 'webdrivers'
+  # Easy installation and use of web drivers to run system tests with browsers
+  gem "webdrivers"
 end
 
 # database seeding and exporting

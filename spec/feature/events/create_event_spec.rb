@@ -17,7 +17,7 @@ RSpec.describe 'Creating an Event', type: :feature do
     visit new_event_path
 
     fill_in  'event_name',     with: 'YAF Kickoff'
-    select   Event::EVENT_TYPES.first, from: 'event_type'  
+    select   Event::EVENT_TYPES.first, from: 'event_type'
     fill_in  'event_location',  with: 'MSC 2406'
     fill_in  'event_info',      with: 'Meet the officers, free snacks!'
 
@@ -25,9 +25,9 @@ RSpec.describe 'Creating an Event', type: :feature do
     find('#event_start').set('2025-10-05T18:00')
     find('#event_finish').set('2025-10-05T19:30')
 
-    fill_in  'speaker_name',          with: 'Dr. Rivera'   
+    fill_in  'speaker_name',          with: 'Dr. Rivera'
     fill_in  'event_points',          with: 10
-    check    'event_is_public'                           
+    check    'event_is_public'
     click_button 'Create Event'
 
     expect(page).to have_content('YAF Kickoff')
