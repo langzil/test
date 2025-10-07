@@ -1,122 +1,79 @@
-env:
-
-RUBY_VERSION: 3.4.5
-
-POSTGRES_USER: postgres
-
-POSTGRES_PASSWORD: password
-
-DATABASE_USER: postgres
-
-DATABASE_PASSWORD: password
-
-
 name: Rails tests
 
 on: [push, pull_request]
 
-jobs:
-
-rspec-test:
-
-name: RSpec
-
-runs-on: ubuntu-latest
-
-services:
-
-postgres:
-
-image: postgres:17
-
-ports:
-
-- 5432:5432
-
 env:
+  RUBY_VERSION: 3.4.5
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: password
+  DATABASE_USER: postgres
+  DATABASE_PASSWORD: password
 
-POSTGRES_USER: ${{ env.POSTGRES_USER }}
+jobs:
+  rspec-test:
+    name: RSpec
+    runs-on: ubuntu-latest
 
-POSTGRES_PASSWORD: ${{ env.POSTGRES_PASSWORD }}
+    services:
+      postgres:
+        image: postgres:17
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_USER: ${{ env.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ env.POSTGRES_PASSWORD }}
 
-steps:
+    steps:
+      - uses: actions/checkout@v2
 
-- uses: actions/checkout@v2
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ env.RUBY_VERSION }}
 
-- uses: ruby/setup-ruby@v1
+      - name: Install postgres client
+        run: sudo apt-get install -y libpq-dev
 
-with:
+      - name: Install dependencies
+        run: |
+          gem install bundler
+          bundler install
 
-ruby-version: ${{ env.RUBY_VERSION }}
+      - name: Install Yarn dependencies
+        uses: borales/actions-yarn@v3.0.0
+        with:
+          cmd: install
 
-- name: Install postgres client
+      - name: Create database
+        run: |
+          bundler exec rails db:create RAILS_ENV=test
+          bundler exec rails db:migrate RAILS_ENV=test
 
-run: sudo apt-get install libpq-dev
+      - name: Run tests
+        run: bundler exec rspec .
 
-- name: Install dependencies
+      - name: Run brakeman
+        run: brakeman -o brakeman.txt
 
-run: |
+      - name: Run rubocop
+        run: bundler exec rubocop --force-exclusion vendor/*/** --out rubocop.txt
 
-gem install bundler
+      - name: Upload coverage results
+        if: always()
+        uses: actions/upload-artifact@master
+        with:
+          name: coverage-report
+          path: coverage
 
-bundler install
+      - name: Upload rubocop report
+        if: always()
+        uses: actions/upload-artifact@master
+        with:
+          name: rubocop-report.txt
+          path: rubocop.txt
 
-- name: Create database
-
-run: |
-
-bundler exec rails db:create RAILS_ENV=test
-
-bundler exec rails db:migrate RAILS_ENV=test - uses: borales/actions-yarn@v3.0.0
-
-with:
-
-cmd: install
-
-- name: Run tests
-
-run: bundler exec rspec .
-
-- name: Run brakeman
-
-run: brakeman -o brakeman.txt
-
-- name: Run rubocop
-
-run: bundler exec rubocop --force-exclusion vendor/*/** --out rubocop.txt
-
-- name: Upload coverage results
-
-uses: actions/upload-artifact@master
-
-if: always()
-
-with:
-
-name: coverage-report
-
-path: coverage
-
-- name: Upload rubocop report
-
-uses: actions/upload-artifact@master
-
-if: always()
-
-with:
-
-name: rubocop-report.txt
-
-path: rubocop.txt
-
-- name: Upload brakeman report
-
-uses: actions/upload-artifact@master
-
-if: always()
-
-with:
-
-name: brakeman-report.txt
-
-path: brakeman.txt
+      - name: Upload brakeman report
+        if: always()
+        uses: actions/upload-artifact@master
+        with:
+          name: brakeman-report.txt
+          path: brakeman.txt
