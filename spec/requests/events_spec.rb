@@ -1,7 +1,6 @@
 require 'rails_helper'
 
 RSpec.describe "/events", type: :request do
- 
   include Devise::Test::IntegrationHelpers
   let(:admin) { Admin.create!(email: "admin@example.com", password: "password123") }
   before { sign_in admin }
@@ -12,10 +11,10 @@ RSpec.describe "/events", type: :request do
       event_name:     "",
       event_location: "",
       event_info:     "",
-      event_type:     "",        
+      event_type:     "",
       event_start:    nil,
       event_finish:   nil,
-      event_points:   nil       
+      event_points:   nil
     }
   end
 
