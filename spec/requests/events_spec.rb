@@ -1,9 +1,17 @@
 require 'rails_helper'
 
 RSpec.describe "/events", type: :request do
-  include Devise::Test::IntegrationHelpers
-  let(:admin) { Admin.create!(email: "admin@example.com", password: "password123") }
-  before { sign_in admin }
+  include Warden::Test::Helpers
+
+  let!(:admin) { Admin.create!(email: "admin@example.com", uid: "12345", full_name: "Test Admin") }
+
+  before do
+    login_as(admin, scope: :admin)
+  end
+
+  after do
+    Warden.test_reset!
+  end
 
   let(:valid_attributes)   { attributes_for(:event) }
   let(:invalid_attributes) do
@@ -72,7 +80,7 @@ RSpec.describe "/events", type: :request do
 
       it "renders a response with 422 (new template)" do
         post events_path, params: { event: invalid_attributes }
-        expect(response).to have_http_status(:unprocessable_entity) # 422
+        expect(response).to have_http_status(:unprocessable_content)
       end
     end
   end
@@ -104,7 +112,7 @@ RSpec.describe "/events", type: :request do
       it "renders a response with 422 (edit template)" do
         event = create(:event)
         patch event_path(event), params: { event: invalid_attributes }
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
     end
   end
