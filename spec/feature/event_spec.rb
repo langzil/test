@@ -1,0 +1,110 @@
+# spec/features/events/create_event_spec.rb
+require 'rails_helper'
+
+RSpec.describe 'Viewing all Events', type: :feature do
+  def login_admin!
+    admin = Admin.create!(
+      email: "admin@example.com",
+      full_name: "Test Admin",
+      uid: SecureRandom.uuid,
+      avatar_url: "https://example.com/a.png"
+    )
+    login_as(admin, scope: :admin)
+  end
+
+  it 'valid on index page' do
+    login_admin!
+
+    # Create event
+    event = Event.create!(
+      event_name: "Test Event",
+      event_location: "MSC 123",
+      event_info: "Discussing something.",
+      event_type: "Speaker Event",
+      event_start: Time.zone.parse('2026-10-11 09:00:00'),
+      event_finish: Time.zone.parse('2026-10-11 17:00:00'),
+      speaker_name: "Dr. Test",
+      event_points: 2,
+      is_public: true
+    )
+
+    visit events_path
+
+    # Verify the page loads and shows expected data
+    expect(page).to have_content("Test Event")
+    expect(page).to have_content("MSC 123")
+    expect(page).to have_content("Discussing something.")
+    expect(page).to have_content("Speaker Event")
+    expect(page).to have_content("Dr. Test")
+    expect(page).to have_content("2026-10-11 09:00:00")
+    expect(page).to have_content("2026-10-11 17:00:00")
+  end
+
+  it 'does not show invalid or private events on index page' do
+    login_admin!
+
+    # Create invalid event (missing required fields or invalid speaker for type)
+    invalid_event = Event.create(
+      event_name: "",
+      event_location: "MSC 123",
+      event_info: "Discussing something.",
+      event_type: "Speaker Event",
+      event_start: Time.zone.parse('2026-10-11 09:00:00'),
+      event_finish: Time.zone.parse('2026-10-11 08:00:00'),
+      speaker_name: nil,
+      event_points: -1,
+      is_public: true
+    )
+
+    visit events_path
+
+    # Verify that invalid event is NOT shown
+    expect(page).not_to have_content("MSC 123")
+    expect(page).not_to have_content("Discussing something.")
+    expect(page).not_to have_content("Speaker Event")
+  end
+end
+
+RSpec.describe 'Creating an Event', type: :feature do
+  def login_admin!
+    admin = Admin.create!(
+      email: "admin@example.com",
+      full_name: "Test Admin",
+      uid: SecureRandom.uuid,
+      avatar_url: "https://example.com/a.png"
+    )
+    login_as(admin, scope: :admin)
+  end
+
+  it 'with valid inputs' do
+    login_admin!
+    visit new_event_path
+
+    fill_in  'event_name',     with: 'YAF Kickoff'
+    select   Event::EVENT_TYPES.first, from: 'event_type'
+    fill_in  'event_location',  with: 'MSC 2406'
+    fill_in  'event_info',      with: 'Meet the officers, free snacks!'
+
+    # datetime-local expects "YYYY-MM-DDTHH:MM"
+    find('#event_start').set('2025-10-05T18:00')
+    find('#event_finish').set('2025-10-05T19:30')
+
+    fill_in  'speaker_name',          with: 'Dr. Rivera'
+    fill_in  'event_points',          with: 10
+    check    'event_is_public'
+    click_button 'Create Event'
+
+    expect(page).to have_content('YAF Kickoff')
+    expect(page).to have_content('MSC 2406')
+    expect(page).to have_content('Meet the officers, free snacks!')
+    expect(page).to have_content('10')
+  end
+
+  it 'shows validation errors for missing required fields' do
+    login_admin!
+    visit new_event_path
+    click_button 'Create Event'
+    expect(page).to have_css('#error_explanation')
+    expect(page).to have_content('prohibited this event from being saved')
+  end
+end
