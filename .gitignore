@@ -38,5 +38,5 @@
 
 /node_modules
 
-# Ignore coverave file
-/coverage
+# Ignore coverage file 
+/coverage/*

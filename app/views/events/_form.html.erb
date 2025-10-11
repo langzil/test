@@ -59,8 +59,8 @@
     </div>
 
     <div>
-      <%= f.submit "Create Event",
-            class: "inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-white font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      <%= f.submit(event.new_record? ? "Create Event" : "Update Event",
+            class: "inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-white font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500") %>
     </div>
   </div>
 <% end %>

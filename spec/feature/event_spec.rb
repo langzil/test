@@ -108,3 +108,75 @@ RSpec.describe 'Creating an Event', type: :feature do
     expect(page).to have_content('prohibited this event from being saved')
   end
 end
+
+# testing event update
+RSpec.describe 'Updating an Event', type: :feature do
+  def login_admin!
+    admin = Admin.create!(
+      email: "admin@example.com",
+      full_name: "Test Admin",
+      uid: SecureRandom.uuid,
+      avatar_url: "https://example.com/a.png"
+    )
+    login_as(admin, scope: :admin)
+  end
+
+  it 'with valid inputs' do
+    login_admin!
+
+    event = Event.create!(
+      event_name: "Initial Event",
+      event_location: "MSC 100",
+      event_info: "Initial info.",
+      event_type: "Speaker Event",
+      event_start: Time.zone.parse('2026-10-11 09:00:00'),
+      event_finish: Time.zone.parse('2026-10-11 17:00:00'),
+      speaker_name: "Dr. Initial",
+      event_points: 5,
+      is_public: true
+    )
+
+    visit edit_event_path(event)
+
+    fill_in  'event_name',     with: 'Updated Event'
+    fill_in  'event_location',  with: 'MSC 200'
+    fill_in  'event_info',      with: 'Updated info.'
+    fill_in  'speaker_name',    with: 'Dr. Updated'
+    fill_in  'event_points',    with: 15
+    click_button 'Update Event'
+
+    expect(page).to have_content('Updated Event')
+    expect(page).to have_content('MSC 200')
+    expect(page).to have_content('Updated info.')
+    expect(page).to have_content('15')
+  end
+
+  it 'valid error for bad inputs' do
+    login_admin!
+
+    event = Event.create!(
+      event_name: "Initial Event",
+      event_location: "MSC 100",
+      event_info: "Initial info.",
+      event_type: "Speaker Event",
+      event_start: Time.zone.parse('2026-10-11 09:00:00'),
+      event_finish: Time.zone.parse('2026-10-11 17:00:00'),
+      speaker_name: "Dr. Initial",
+      event_points: 5,
+      is_public: true
+    )
+
+    visit edit_event_path(event)
+
+    fill_in  'event_name',     with: ''
+    fill_in  'event_location',  with: ''
+    fill_in  'event_info',      with: ''
+    fill_in  'speaker_name',    with: ''
+    fill_in  'event_points',    with: -10
+    click_button 'Update Event'
+  
+    expect(page).to have_css('#error_explanation')
+    expect(page).to have_content('prohibited this event from being saved')
+  end
+end
+

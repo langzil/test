@@ -16,6 +16,9 @@ AllCops:
     - 'node_modules/**/*'
     - 'tmp/**/*'
     - 'vendor/**/*'
+    - 'Gemfile'
+    - 'lib/tasks/*.rake'
+    - 'spec/spec_helper.rb'
 
 # === Project house rules ===
 
