@@ -81,6 +81,8 @@ end
 # database seeding and exporting
 gem "yaml_db"
 
+gem "seed_dump"
+
 gem "tailwindcss-rails"
 
 
