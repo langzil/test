@@ -39,4 +39,4 @@
 /node_modules
 
 # Ignore coverage file 
-/coverage/*
+coverage/
