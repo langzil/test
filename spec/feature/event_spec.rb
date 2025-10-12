@@ -174,9 +174,8 @@ RSpec.describe 'Updating an Event', type: :feature do
     fill_in  'speaker_name',    with: ''
     fill_in  'event_points',    with: -10
     click_button 'Update Event'
-  
+
     expect(page).to have_css('#error_explanation')
     expect(page).to have_content('prohibited this event from being saved')
   end
 end
-

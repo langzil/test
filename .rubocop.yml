@@ -16,9 +16,19 @@ AllCops:
     - 'node_modules/**/*'
     - 'tmp/**/*'
     - 'vendor/**/*'
-    - 'Gemfile'
     - 'lib/tasks/*.rake'
     - 'spec/spec_helper.rb'
+    - 'script/**/*'
+
+  Include:
+    - foo.unusual_extension
+    - '**/*.rb'
+    - '**/*.gemfile'
+    - '**/*.gemspec'
+    - '**/*.rake'
+    - '**/*.ru'
+    - '**/Gemfile'
+    - '**/Rakefile'
 
 # === Project house rules ===
 
@@ -42,6 +52,7 @@ Metrics/BlockLength:
 
 # Naming sanity checks
 Naming/MethodName:
+  Enable: true 
   EnforcedStyle: snake_case
 Naming/ClassAndModuleCamelCase:
   Enabled: true
