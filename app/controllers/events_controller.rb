@@ -3,7 +3,9 @@ class EventsController < ApplicationController
 
   # GET /events or /events.json
   def index
-    @events = Event.all
+    @current_events = Event.where("event_finish >= ?", Time.current).order(:event_finish)
+    
+    @past_events = Event.where("event_finish < ?", Time.current).order(event_finish: :desc)
   end
 
   # GET /events/1 or /events/1.json
@@ -65,16 +67,16 @@ class EventsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def event_params
-    params.require(:event).permit(
-      :event_name,
-      :event_location,
-      :event_info,
-      :event_type,
-      :event_start,
-      :event_finish,
-      :speaker_name,
-      :event_points,
-      :is_public
-    )
-  end
+      params.require(:event).permit(
+        :event_name,
+        :event_location,
+        :event_info,
+        :event_type,
+        :event_start,
+        :event_finish,
+        :speaker_name,
+        :event_points,
+        :is_public
+      )
+    end
 end

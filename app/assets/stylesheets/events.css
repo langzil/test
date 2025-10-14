@@ -1,8 +1,31 @@
+.page-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #2563eb;
+}
+
+.current-events-heading {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #3b82f6;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.past-events-heading {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #6b7280;
+  margin-top: 3rem;
+  margin-bottom: 0.75rem;
+}
+
 .events-table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 20px;
   font-family: Arial, sans-serif;
+  table-layout: fixed;
 }
 
 .events-table th,

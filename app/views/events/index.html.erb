@@ -2,42 +2,85 @@
 
 <% content_for :title, "Events Page" %>
 
-<h1 class="text-2xl font-bold text-blue-600">Events</h1>
+<h1 class="page-title">Events</h1>
 
 <h1>You're logged in! Welcome to the Dashboard!</h1>
 <%= link_to "Sign Out", destroy_admin_session_path %>
 
-<table class="events-table">
-  <thead>
-    <tr>
-      <th>Event Name</th>
-      <th>Location</th>
-      <th>Info</th>
-      <th>Type</th>
-      <th>Start</th>
-      <th>Finish</th>
-      <th>Speaker</th>
-      <th>Actions</th>
-    </tr>
-  </thead>
-  <tbody>
-    <% @events.each do |event| %>
+<h2 class="current-events-heading">Current Events</h2>
+<% if @current_events.any? %>
+  <table class="events-table">
+    <thead>
       <tr>
-        <td><%= event.event_name %></td>
-        <td><%= event.event_location %></td>
-        <td><%= event.event_info %></td>
-        <td><%= event.event_type %></td>
-        <td><%= event.event_start %></td>
-        <td><%= event.event_finish %></td>
-        <td><%= event.speaker_name %></td>
-        <td>
-          <%= link_to "Show More", event_path(event), class: "action-link" %> |
-          <%= link_to "Edit", edit_event_path(event), class: "action-link" %> |
-          <%= link_to "Delete", event, method: :delete, data: { confirm: "Are you sure?" }, class: "action-link delete" %>
-        </td>
+        <th>Event Name</th>
+        <th>Location</th>
+        <th>Info</th>
+        <th>Type</th>
+        <th>Start</th>
+        <th>Finish</th>
+        <th>Speaker</th>
+        <th>Actions</th>
       </tr>
-    <% end %>
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      <% @current_events.each do |event| %>
+        <tr>
+          <td><%= event.event_name %></td>
+          <td><%= event.event_location %></td>
+          <td><%= event.event_info %></td>
+          <td><%= event.event_type %></td>
+          <td><%= event.event_start %></td>
+          <td><%= event.event_finish %></td>
+          <td><%= event.display_speaker_name %></td>
+          <td>
+            <%= link_to "Show More", event_path(event), class: "action-link" %> |
+            <%= link_to "Edit", edit_event_path(event), class: "action-link" %> |
+            <%= link_to "Delete", event, method: :delete, data: { confirm: "Are you sure?" }, class: "action-link delete" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No current events at this time.</p>
+<% end %>
+
+<h2 class="past-events-heading">Past Events</h2>
+<% if @past_events.any? %>
+  <table class="events-table">
+    <thead>
+      <tr>
+        <th>Event Name</th>
+        <th>Location</th>
+        <th>Info</th>
+        <th>Type</th>
+        <th>Start</th>
+        <th>Finish</th>
+        <th>Speaker</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @past_events.each do |event| %>
+        <tr>
+          <td><%= event.event_name %></td>
+          <td><%= event.event_location %></td>
+          <td><%= event.event_info %></td>
+          <td><%= event.event_type %></td>
+          <td><%= event.event_start %></td>
+          <td><%= event.event_finish %></td>
+          <td><%= event.display_speaker_name %></td>
+          <td>
+            <%= link_to "Show More", event_path(event), class: "action-link" %> |
+            <%= link_to "Edit", edit_event_path(event), class: "action-link" %> |
+            <%= link_to "Delete", event, method: :delete, data: { confirm: "Are you sure?" }, class: "action-link delete" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No past events.</p>
+<% end %>
 
 <%= link_to "New Event", new_event_path, class: "new-event-button" %>
