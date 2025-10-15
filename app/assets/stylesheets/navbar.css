@@ -1,0 +1,157 @@
+/* Sidebar Navigation Styles */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app-container {
+  display: flex;
+  height: 100vh;
+}
+
+/* Sidebar Styles */
+.sidebar {
+  width: 250px;
+  background-color: #f2f2f2;
+  color: #333;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  border-right: 1px solid #ddd;
+}
+
+.sidebar-header {
+  padding: 20px;
+  background-color: #e0e0e0;
+  border-bottom: 1px solid #ddd;
+}
+
+.sidebar-header h2 {
+  font-size: 1.5rem;
+  color: #333;
+  font-weight: bold;
+}
+
+.nav-menu {
+  list-style: none;
+  flex: 1;
+  padding: 20px 0;
+}
+
+.nav-item {
+  margin: 5px 0;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  color: #1a73e8;
+  text-decoration: none;
+  transition: background-color 0.3s, padding-left 0.3s;
+}
+
+.nav-link:hover {
+  background-color: #e0f7fa;
+  padding-left: 25px;
+  text-decoration: underline;
+}
+
+.nav-link.active {
+  background-color: #1a73e8;
+  color: white;
+}
+
+.nav-icon {
+  font-size: 1.2rem;
+  margin-right: 12px;
+  min-width: 24px;
+}
+
+.nav-text {
+  font-size: 1rem;
+}
+
+.sidebar-footer {
+  padding: 20px;
+  border-top: 1px solid #ddd;
+  background-color: #e0e0e0;
+}
+
+.sidebar-footer .nav-link {
+  color: #e53935;
+}
+
+.sidebar-footer .nav-link:hover {
+  background-color: #ffebee;
+}
+
+/* Main Content Styles */
+.main-content {
+  margin-left: 250px;
+  flex: 1;
+  padding: 30px;
+  overflow-y: auto;
+  background-color: white;
+  height: 100vh;
+}
+
+.main-content-full {
+  flex: 1;
+  padding: 30px;
+  overflow-y: auto;
+  background-color: white;
+  height: 100vh;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 70px;
+  }
+  
+  .nav-text {
+    display: none;
+  }
+  
+  .sidebar-header h2 {
+    font-size: 1rem;
+    text-align: center;
+  }
+  
+  .nav-link {
+    justify-content: center;
+    padding: 12px 10px;
+  }
+  
+  .nav-icon {
+    margin-right: 0;
+  }
+  
+  .main-content {
+    margin-left: 70px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar {
+    width: 60px;
+  }
+  
+  .main-content {
+    margin-left: 60px;
+    padding: 15px;
+  }
+}
