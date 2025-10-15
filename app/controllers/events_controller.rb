@@ -4,7 +4,7 @@ class EventsController < ApplicationController
   # GET /events or /events.json
   def index
     @current_events = Event.where("event_finish >= ?", Time.current).order(:event_finish)
-    
+
     @past_events = Event.where("event_finish < ?", Time.current).order(event_finish: :desc)
   end
 
