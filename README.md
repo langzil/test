@@ -37,10 +37,15 @@ docker run --rm -it --volume "$(pwd):/rails_app" -e DATABASE_USER=test_app -e DA
 ```
 cd rails_app
 ```
-Install the app
 
+Install the app
 ```
 bundle install && rails webpacker:install && rails db:create && db:migrate
+```
+
+Setup the app for seeds
+```
+rails db:seed
 ```
 
 Run the app 

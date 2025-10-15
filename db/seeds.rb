@@ -1,10 +1,16 @@
 # db/seeds.rb
+roles = ["Member", "Admin", "Officer"]
+roles.each do |name|
+  Role.find_or_create_by!(role_name: name)
+end
 
-# Find or create the admin (won't error if already exists)
-Admin.find_or_create_by!(email: "smlamothe@tamu.edu") do |admin|
-  admin.full_name = "Sophie Lamothe"
-  admin.uid = "105261231072010589964"
-  admin.avatar_url = "https://lh3.googleusercontent.com/a/ACg8ocK3txfQtoBQGgNya9nXWxi3_oBev-UqkBIY-i7wKmM1uy1INNM"
+# Find or create the user (won't error if already exists)
+User.find_or_create_by!(email: "smlamothe@tamu.edu") do |user|
+  user.first_name = "Sophie"
+  user.last_name = "Lamothe"
+  user.uid = "105261231072010589964"
+  user.avatar_url = "https://lh3.googleusercontent.com/a/ACg8ocK3txfQtoBQGgNya9nXWxi3_oBev-UqkBIY-i7wKmM1uy1INNM"
+  user.role = Role.find_by(role_name: "Admin")
 end
 
 puts "Creating events..."
