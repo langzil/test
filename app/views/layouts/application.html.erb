@@ -8,40 +8,16 @@
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "events", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+
+
+    <style>
+      .flash__alert { color: red; }
+      # .flash__notice { color: blue; }
+      .flash__success { color: green; }
+    </style>
   </head>
 
-  <body class="bg-white">
-    <!-- Flash messages -->
-    <% if flash.any? %>
-      <% flash.each do |key, value| %>
-        <section class="<%= flash_class(key) %>">
-          <%= value.to_s %>
-        </section>
-      <% end %>
-    <% end %>
-    
-    <% unless content_for?(:hide_navbar) %>
-      <!-- Navigation bar -->
-      <nav class="flex justify-between items-center bg-gray-100 px-6 py-4 shadow-md w-full">
-        <!-- Left side -->
-        <div class="text-lg font-bold text-gray-800">
-          Freedom App
-        </div>
-
-        <!-- Right side -->
-        <div class="flex items-center gap-6 space-x-4">
-          <% if user_signed_in? %>
-            <%= link_to "My Profile", user_profile_path, class: "text-blue-600 hover:text-blue-800 hover:underline transition px-3 py-2" %>
-            <%= link_to "Events", events_path, class: "text-blue-600 hover:text-blue-800 hover:underline transition px-3 py-2" %>
-            <%= link_to "Log Out", destroy_user_session_path, method: :delete, class: "text-red-600 hover:text-red-800 hover:underline transition px-3 py-2" %>
-          <% end %>
-        </div>
-      </nav>
-    <% end %>
-
-    <!-- Main content -->
-    <main class="container mx-auto px-4 py-8">
-      <%= yield %>
-    </main>
+  <body>
+    <%= yield %>
   </body>
 </html>
