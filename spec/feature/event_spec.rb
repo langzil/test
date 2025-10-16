@@ -2,14 +2,21 @@
 require 'rails_helper'
 
 RSpec.describe 'Viewing all Events', type: :feature do
+  before do
+    Role.create!(role_name: "Admin")
+    Role.create!(role_name: "Member")
+  end
+
   def login_admin!
-    admin = Admin.create!(
+    user = User.create!(
       email: "admin@example.com",
-      full_name: "Test Admin",
+      first_name: "Test Admin",
+      last_name: "User",
       uid: SecureRandom.uuid,
-      avatar_url: "https://example.com/a.png"
+      avatar_url: "https://example.com/a.png",
+      role: Role.find_by(role_name: "Admin")
     )
-    login_as(admin, scope: :admin)
+    login_as(user, scope: :user)
   end
 
   it 'valid on index page' do
@@ -66,14 +73,21 @@ RSpec.describe 'Viewing all Events', type: :feature do
 end
 
 RSpec.describe 'Creating an Event', type: :feature do
+  before do
+    Role.create!(role_name: "Admin")
+    Role.create!(role_name: "Member")
+  end
+
   def login_admin!
-    admin = Admin.create!(
+    user = User.create!(
       email: "admin@example.com",
-      full_name: "Test Admin",
+      first_name: "Test Admin",
+      last_name: "User",
       uid: SecureRandom.uuid,
-      avatar_url: "https://example.com/a.png"
+      avatar_url: "https://example.com/a.png",
+      role: Role.find_by(role_name: "Admin")
     )
-    login_as(admin, scope: :admin)
+    login_as(user, scope: :user)
   end
 
   it 'with valid inputs' do
@@ -111,14 +125,21 @@ end
 
 # testing event update
 RSpec.describe 'Updating an Event', type: :feature do
+  before do
+    Role.create!(role_name: "Admin")
+    Role.create!(role_name: "Member")
+  end
+
   def login_admin!
-    admin = Admin.create!(
+    user = User.create!(
       email: "admin@example.com",
-      full_name: "Test Admin",
+      first_name: "Test Admin",
+      last_name: "User",
       uid: SecureRandom.uuid,
-      avatar_url: "https://example.com/a.png"
+      avatar_url: "https://example.com/a.png",
+      role: Role.find_by(role_name: "Admin")
     )
-    login_as(admin, scope: :admin)
+    login_as(user, scope: :user)
   end
 
   it 'with valid inputs' do

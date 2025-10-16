@@ -3,10 +3,15 @@ require 'rails_helper'
 RSpec.describe "/events", type: :request do
   include Warden::Test::Helpers
 
-  let!(:admin) { Admin.create!(email: "admin@example.com", uid: "12345", full_name: "Test Admin") }
+  before do
+    Role.create!(role_name: "Admin")
+    Role.create!(role_name: "Member")
+  end
+
+  let!(:admin) { User.create!(email: "admin@example.com", uid: "12345", first_name: "Test Admin", role: Role.find_by(role_name: "Admin")) }
 
   before do
-    login_as(admin, scope: :admin)
+    login_as(admin, scope: :user)
   end
 
   after do
