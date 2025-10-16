@@ -1,5 +1,5 @@
 class User < ApplicationRecord
-  devise :omniauthable, omniauth_providers: [ :google_oauth2 ]
+  devise :omniauthable, :timeoutable, omniauth_providers: [ :google_oauth2 ]
 
   belongs_to :role
   has_many :attendances
