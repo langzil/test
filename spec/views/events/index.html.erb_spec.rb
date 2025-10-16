@@ -2,10 +2,11 @@ require 'rails_helper'
 
 RSpec.describe "events/index", type: :view do
   before do
-    assign(:events, [
+    assign(:current_events, [
       create(:event, event_name: "Event One", event_location: "Loc A", event_info: "Info A"),
       create(:event, event_name: "Event Two", event_location: "Loc B", event_info: "Info B")
     ])
+    assign(:past_events, [])
   end
 
   it "renders a list of events" do
