@@ -21,6 +21,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_15_174433) do
     t.string "avatar_url"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.datetime "last_request_at"
     t.index ["email"], name: "index_admins_on_email", unique: true
   end
 
