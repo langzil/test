@@ -2,14 +2,21 @@
 require 'rails_helper'
 
 RSpec.describe 'Viewing all Events', type: :feature do
+  before do
+    Role.create!(role_name: "Admin")
+    Role.create!(role_name: "Member")
+  end
+
   def login_admin!
-    admin = Admin.create!(
+    user = User.create!(
       email: "admin@example.com",
-      full_name: "Test Admin",
+      first_name: "Test Admin",
+      last_name: "User",
       uid: SecureRandom.uuid,
-      avatar_url: "https://example.com/a.png"
+      avatar_url: "https://example.com/a.png",
+      role: Role.find_by(role_name: "Admin")
     )
-    login_as(admin, scope: :admin)
+    login_as(user, scope: :user)
   end
 
   it 'valid on index page' do
@@ -66,14 +73,21 @@ RSpec.describe 'Viewing all Events', type: :feature do
 end
 
 RSpec.describe 'Creating an Event', type: :feature do
+  before do
+    Role.create!(role_name: "Admin")
+    Role.create!(role_name: "Member")
+  end
+
   def login_admin!
-    admin = Admin.create!(
+    user = User.create!(
       email: "admin@example.com",
-      full_name: "Test Admin",
+      first_name: "Test Admin",
+      last_name: "User",
       uid: SecureRandom.uuid,
-      avatar_url: "https://example.com/a.png"
+      avatar_url: "https://example.com/a.png",
+      role: Role.find_by(role_name: "Admin")
     )
-    login_as(admin, scope: :admin)
+    login_as(user, scope: :user)
   end
 
   it 'with valid inputs' do
@@ -111,14 +125,21 @@ end
 
 # testing event update
 RSpec.describe 'Updating an Event', type: :feature do
+  before do
+    Role.create!(role_name: "Admin")
+    Role.create!(role_name: "Member")
+  end
+
   def login_admin!
-    admin = Admin.create!(
+    user = User.create!(
       email: "admin@example.com",
-      full_name: "Test Admin",
+      first_name: "Test Admin",
+      last_name: "User",
       uid: SecureRandom.uuid,
-      avatar_url: "https://example.com/a.png"
+      avatar_url: "https://example.com/a.png",
+      role: Role.find_by(role_name: "Admin")
     )
-    login_as(admin, scope: :admin)
+    login_as(user, scope: :user)
   end
 
   it 'with valid inputs' do
@@ -177,5 +198,113 @@ RSpec.describe 'Updating an Event', type: :feature do
 
     expect(page).to have_css('#error_explanation')
     expect(page).to have_content('prohibited this event from being saved')
+  end
+end
+
+RSpec.describe 'Current and Past Events Display', type: :feature do
+  def login_admin!
+    admin = Admin.create!(
+      email: "admin@example.com",
+      full_name: "Test Admin",
+      uid: SecureRandom.uuid,
+      avatar_url: "https://example.com/a.png"
+    )
+    login_as(admin, scope: :admin)
+  end
+
+  # Sunny Day Tests
+
+  it 'current events display correctly' do
+    login_admin!
+
+    current_event = Event.create!(
+      event_name: "Upcoming Workshop",
+      event_location: "MSC 101",
+      event_info: "Learn Ruby on Rails",
+      event_type: "Speaker Event",
+      event_start: 1.day.from_now,
+      event_finish: 2.days.from_now,
+      speaker_name: "John Doe",
+      event_points: 5,
+      is_public: true
+    )
+
+    visit events_path
+
+    expect(page).to have_content("Current Events")
+    expect(page).to have_content("Upcoming Workshop")
+    expect(page).to have_content("MSC 101")
+    expect(page).to have_content("Learn Ruby on Rails")
+    expect(page).to have_content("John Doe")
+  end
+
+  it 'past events display correctly' do
+    login_admin!
+
+    past_event = Event.create!(
+      event_name: "Old Meeting",
+      event_location: "MSC 202",
+      event_info: "Quarterly review",
+      event_type: "Speaker Event",
+      event_start: 5.days.ago,
+      event_finish: 4.days.ago,
+      speaker_name: "Bob Jones",
+      event_points: 5,
+      is_public: true
+    )
+
+    visit events_path
+
+    expect(page).to have_content("Past Events")
+    expect(page).to have_content("Old Meeting")
+    expect(page).to have_content("MSC 202")
+    expect(page).to have_content("Quarterly review")
+    expect(page).to have_content("Bob Jones")
+  end
+
+  # Rainy Day Tests
+
+  it 'shows message when no current events exist' do
+    login_admin!
+
+    Event.create!(
+      event_name: "Past Event Only",
+      event_location: "MSC 100",
+      event_info: "Already done",
+      event_type: "Speaker Event",
+      event_start: 2.days.ago,
+      event_finish: 1.day.ago,
+      speaker_name: "Speaker",
+      event_points: 5,
+      is_public: true
+    )
+
+    visit events_path
+
+    expect(page).to have_content("Current Events")
+    expect(page).to have_content("No current events at this time.")
+    expect(page).not_to have_css("h2:contains('Current Events') + table")
+  end
+
+  it 'shows message when no past events exist' do
+    login_admin!
+
+    Event.create!(
+      event_name: "Current Event Only",
+      event_location: "MSC 100",
+      event_info: "Coming up",
+      event_type: "Speaker Event",
+      event_start: 1.day.from_now,
+      event_finish: 2.days.from_now,
+      speaker_name: "Speaker",
+      event_points: 5,
+      is_public: true
+    )
+
+    visit events_path
+
+    expect(page).to have_content("Past Events")
+    expect(page).to have_content("No past events.")
+    expect(page).not_to have_css("h2:contains('Past Events') + table")
   end
 end
