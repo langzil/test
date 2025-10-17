@@ -23,7 +23,7 @@
       <!-- Left Sidebar Navigation -->
       <nav class="sidebar">
         <div class="sidebar-header">
-          <h2>App Name</h2>
+          <h2>Young Americans for Freedom</h2>
         </div>
         
         <ul class="nav-menu">
@@ -61,7 +61,9 @@
       <main class="main-content">
         <% if flash.any? %>
           <% flash.each do |key, value| %>
-            <section class="flash flash__<%= key %>"><%= value.html_safe %></section>
+            <section class="flash flash__<%= key %>">
+              <%= value.is_a?(String) ? value.html_safe : value.to_s %>
+            </section>
           <% end %>
         <% end %>
 
