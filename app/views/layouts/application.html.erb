@@ -6,7 +6,8 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
-    <%= stylesheet_link_tag "events", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "events",  "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "navbar",  "data-turbo-track": "reload" %>  
     <%= javascript_importmap_tags %>
 
 
@@ -18,6 +19,54 @@
   </head>
 
   <body>
-    <%= yield %>
+    <div class="app-container">
+      <!-- Left Sidebar Navigation -->
+      <nav class="sidebar">
+        <div class="sidebar-header">
+          <h2>App Name</h2>
+        </div>
+        
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <%= link_to events_path, class: "nav-link" do %>
+              <span class="nav-icon">📅</span>
+              <span class="nav-text">Events</span>
+            <% end %>
+          </li>
+          
+          <li class="nav-item">
+            <%= link_to "#", class: "nav-link" do %>
+              <span class="nav-icon">💬</span>
+              <span class="nav-text">Chatrooms</span>
+            <% end %>
+          </li>
+          
+          <li class="nav-item">
+            <%= link_to "#", class: "nav-link" do %>
+              <span class="nav-icon">👤</span>
+              <span class="nav-text">Profile</span>
+            <% end %>
+          </li>
+        </ul>
+        
+        <div class="sidebar-footer">
+          <%= link_to destroy_user_session_path, class: "nav-link" do %>
+            <span class="nav-icon">🚪</span>
+            <span class="nav-text">Sign Out</span>
+          <% end %>
+        </div>
+      </nav>
+
+      <!-- Main Content Area -->
+      <main class="main-content">
+        <% if flash.any? %>
+          <% flash.each do |key, value| %>
+            <section class="flash flash__<%= key %>"><%= value.html_safe %></section>
+          <% end %>
+        <% end %>
+
+        <%= yield %>
+      </main>
+    </div>
   </body>
 </html>
