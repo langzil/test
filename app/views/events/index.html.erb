@@ -29,6 +29,16 @@
           <td><%= event.display_speaker_name %></td>
           <td>
             <%= link_to "Show More", event_path(event), class: "action-link" %> |
+            
+            <% if user_signed_in? && event.active? && event.can_check_in?(current_user) %>
+              <% if event.user_checked_in?(current_user) %>
+                <span class="checked-in-badge">✓ Checked In</span>
+              <% else %>
+                <%= button_to "Check In", check_in_event_path(event), method: :post, class: "check-in-button" %>
+              <% end %>
+              |
+            <% end %>
+            
             <%= link_to "Edit", edit_event_path(event), class: "action-link" %> |
             <%= link_to "Delete", event, method: :delete, data: { confirm: "Are you sure?" }, class: "action-link delete" %>
           </td>
