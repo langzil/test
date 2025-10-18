@@ -312,7 +312,7 @@ Devise.setup do |config|
   # config.sign_in_after_change_password = true
 
   # configure timeout 
-  config.timeout_in = 1.minutes 
+  config.timeout_in = 15.minutes 
 
   #configure OmniAuth
   config.omniauth :google_oauth2,
