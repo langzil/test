@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_15_174433) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_18_011927) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -50,6 +50,17 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_15_174433) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "direct_chatroom_memberships", force: :cascade do |t|
+    t.bigint "chatroom_id", null: false
+    t.bigint "user1_id", null: false
+    t.bigint "user2_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chatroom_id"], name: "index_direct_chatroom_memberships_on_chatroom_id"
+    t.index ["user1_id"], name: "index_direct_chatroom_memberships_on_user1_id"
+    t.index ["user2_id"], name: "index_direct_chatroom_memberships_on_user2_id"
+  end
+
   create_table "events", force: :cascade do |t|
     t.string "event_name"
     t.datetime "created_at", null: false
@@ -73,10 +84,29 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_15_174433) do
     t.index ["user_id"], name: "index_messages_on_user_id"
   end
 
+  create_table "notifications", force: :cascade do |t|
+    t.string "notification_title"
+    t.text "notification_content"
+    t.bigint "role_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["role_id"], name: "index_notifications_on_role_id"
+  end
+
   create_table "roles", force: :cascade do |t|
     t.string "role_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "user_stats", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "total_attendances"
+    t.decimal "total_payments"
+    t.decimal "total_donations"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_user_stats_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -104,7 +134,12 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_15_174433) do
   add_foreign_key "attendances", "users"
   add_foreign_key "chatroom_memberships", "chatrooms"
   add_foreign_key "chatroom_memberships", "roles"
+  add_foreign_key "direct_chatroom_memberships", "chatrooms"
+  add_foreign_key "direct_chatroom_memberships", "users", column: "user1_id"
+  add_foreign_key "direct_chatroom_memberships", "users", column: "user2_id"
   add_foreign_key "messages", "chatrooms"
   add_foreign_key "messages", "users"
+  add_foreign_key "notifications", "roles"
+  add_foreign_key "user_stats", "users"
   add_foreign_key "users", "roles"
 end
