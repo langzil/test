@@ -3,8 +3,16 @@ class EventsController < ApplicationController
   before_action :set_event, only: %i[show edit update destroy check_in]
 
   def index
-    @current_events = Event.where("event_finish >= ?", Time.current).order(:event_finish)
-    @past_events = Event.where("event_finish < ?", Time.current).order(event_finish: :desc)
+    current_events_query = Event.where("event_finish >= ?", Time.current).order(:event_finish)
+    past_events_query = Event.where("event_finish < ?", Time.current).order(event_finish: :desc)
+
+    if current_user && (current_user.role.role_name == "Admin" || current_user.role.role_name == "Member" || current_user.role.role_name == "Alumni")
+      @current_events = current_events_query
+      @past_events = past_events_query
+    else
+      @current_events = current_events_query.where(is_public: true)
+      @past_events = past_events_query.where(is_public: true)
+    end
   end
 
   def show
