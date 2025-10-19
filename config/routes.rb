@@ -9,7 +9,11 @@ Rails.application.routes.draw do
     get "users/sign_out", to: "users/sessions#destroy", as: :destroy_user_session
   end
 
-  resources :events
+  resources :events do
+    member do
+      post :check_in
+    end
+  end
   get "/profile", to: "users#show", as: :user_profile
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

@@ -1,5 +1,5 @@
 # db/seeds.rb
-roles = ["Member", "Admin", "Officer"]
+roles = ["Member", "Admin", "Alumni"]
 roles.each do |name|
   Role.find_or_create_by!(role_name: name)
 end
