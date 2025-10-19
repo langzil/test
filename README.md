@@ -5,7 +5,7 @@ Our team is creating an application for the Texas A&M Young Americans for Freedo
 
 ## Requirements
 * Ruby - 3.4.5 
-* Rails - 6.1.2 
+* Rails - 8.0.3 
 * Ruby Gems - Listed in Gemfile 
 * PostgreSQL - 17.6 
 * Nodejs - v22.20.0 
@@ -40,7 +40,9 @@ cd rails_app
 
 Install the app
 ```
-bundle install && rails webpacker:install && rails db:create && db:migrate
+bundle install
+rails db:create
+rails db:migrate
 ```
 
 Setup the app for seeds
@@ -50,7 +52,7 @@ rails db:seed
 
 Run the app 
 ```
-rails server --binding:0.0.0.0
+rails server --binding=0.0.0.0
 ```
 The application can be seen using a browser and navigating to http://localhost:3000/
 

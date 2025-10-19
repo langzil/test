@@ -1,21 +1,33 @@
 # db/seeds.rb
-roles = ["Member", "Admin", "Alumni"]
+roles = ["Member", "Admin", "Alumni", "Visitor"]
 roles.each do |name|
   Role.find_or_create_by!(role_name: name)
 end
 
 # Find or create the user (won't error if already exists)
-User.find_or_create_by!(email: "smlamothe@tamu.edu") do |user|
-  user.first_name = "Sophie"
-  user.last_name = "Lamothe"
-  user.uid = "105261231072010589964"
-  user.avatar_url = "https://lh3.googleusercontent.com/a/ACg8ocK3txfQtoBQGgNya9nXWxi3_oBev-UqkBIY-i7wKmM1uy1INNM"
-  user.role = Role.find_by(role_name: "Admin")
-end
+sophie = User.find_or_initialize_by(email: "smlamothe@tamu.edu")
+sophie.first_name = "Sophie"
+sophie.last_name = "Lamothe"
+sophie.uid = "105261231072010589964"
+sophie.avatar_url = "https://lh3.googleusercontent.com/a/ACg8ocK3txfQtoBQGgNya9nXWxi3_oBev-UqkBIY-i7wKmM1uy1INNM"
+sophie.role = Role.find_by(role_name: "Admin")
+sophie.save!
+
+# TESTING DIFFERENT ROLES:
+# Change the role_name below to test different views
+# Options: "Admin", "Member", "Alumni", "Visitor"
+# After changing, run: docker exec -w /rails_app <container_name> rails db:seed
+zack = User.find_or_initialize_by(email: "zack.wilson@tamu.edu")
+zack.first_name = "Zack"
+zack.last_name = "Wilson"
+zack.uid = "105995677431567072607"
+zack.avatar_url = "https://lh3.googleusercontent.com/a/ACg8ocIucQ1zn1HpFGYY1IoMQI1NLfkTcxYRQhkPgLL9pVg0Qgv5wgI"
+zack.role = Role.find_by(role_name: "Admin")  # Change this to test different roles
+zack.save!
 
 puts "Creating events..."
 
-Event.create!([
+events_data = [
   {
     event_name: "Constitution Day Celebration",
     event_location: "Memorial Student Center",
@@ -99,6 +111,12 @@ Event.create!([
     event_points: 25,
     is_public: true
   }
-])
+]
 
-puts "Seeded #{Event.count} events!"
+events_data.each do |event_attrs|
+  Event.find_or_create_by!(event_name: event_attrs[:event_name]) do |event|
+    event.assign_attributes(event_attrs)
+  end
+end
+
+puts "Seeded #{Event.count} total events!"
