@@ -36,7 +36,6 @@
               <% else %>
                 <%= button_to "Check In", check_in_event_path(event), method: :post, class: "check-in-button" %>
               <% end %>
-              |
             <% end %>
             <% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
               | <%= link_to "Edit", edit_event_path(event), class: "action-link" %> |
