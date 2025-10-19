@@ -1,7 +1,7 @@
 # README
 
 ## Introduction
-Our team is creating an application for the Texas A&M Young Americans for Freedom organization. This applicationo will enable each member to keep track of their individual participation in the organizations events and communicate with other members of the organization.
+Our team is creating an application for the Texas A&M Young Americans for Freedom organization. This application will enable each member to keep track of their individual participation in the organizations events and communicate with other members of the organization.
 
 ## Requirements
 * Ruby - 3.4.5 
