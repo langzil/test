@@ -4,8 +4,11 @@ class User < ApplicationRecord
   belongs_to :role
   has_many :attendances
   has_many :events, through: :attendances
+  has_many :messages
 
   validates :email, presence: true, uniqueness: true
+  validates :first_name, presence: true
+  validates :last_name, presence: true
 
   def self.from_google(email:, first_name:, last_name:, uid:, avatar_url:)
     default_role = Role.find_by(role_name: "Member") || Role.first
@@ -21,5 +24,9 @@ class User < ApplicationRecord
 
     user.save!
     user
+  end
+
+  def full_name
+    "#{first_name} #{last_name}"
   end
 end

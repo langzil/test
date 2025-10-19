@@ -34,7 +34,7 @@ RSpec.describe Admin, type: :model do
     # Test Case 3: The email must be unique to prevent duplicate records.
     it 'is invalid with a duplicate email' do
       # Create the first valid admin record.
-      User.create!(email: 'unique.admin@tamu.edu', first_name: 'First Admin', role: Role.find_by(role_name: "Admin"))
+      User.create!(email: 'unique.admin@tamu.edu', first_name: 'First', last_name: 'Admin', role: Role.find_by(role_name: "Admin"))
 
       # Attempt to create a second admin with the same email.
       duplicate_admin = User.new(email: 'unique.admin@tamu.edu', first_name: 'Second Admin', role: Role.find_by(role_name: "Admin"))
