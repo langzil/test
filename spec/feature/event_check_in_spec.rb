@@ -376,4 +376,30 @@ RSpec.describe 'Event Check-in Feature', type: :feature do
       expect(page).to have_content("✓ Checked In")
     end
   end
+
+  # test for point incrementing when checking in
+
+  it 'increments user total_points correctly when checking in' do
+    login_member!
+
+    event = Event.create!(
+      event_name: "Points Event",
+      event_location: "MSC 101",
+      event_info: "Earn points",
+      event_type: "General meeting",
+      event_start: 1.hour.ago,
+      event_finish: 1.hour.from_now,
+      speaker_name: "N/A",
+      event_points: 10,
+      is_public: true
+    )
+
+    expect(@member.total_points).to eq(0)
+
+    visit events_path
+    click_button "Check In"
+
+    @member.reload
+    expect(@member.total_points).to eq(10)
+  end
 end
