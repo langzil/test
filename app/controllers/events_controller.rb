@@ -1,5 +1,6 @@
 class EventsController < ApplicationController
   before_action :authenticate_user!, only: [ :check_in ]
+  before_action :require_admin, only: [ :new, :create, :edit, :update, :destroy ]
   before_action :set_event, only: %i[show edit update destroy check_in]
 
   def index
@@ -98,6 +99,12 @@ class EventsController < ApplicationController
 
   def set_event
     @event = Event.find(params.expect(:id))
+  end
+
+  def require_admin
+    unless current_user && current_user.role && current_user.role.role_name == "Admin"
+      redirect_to events_path, alert: "You must be an admin to perform this action."
+    end
   end
 
   def event_params
