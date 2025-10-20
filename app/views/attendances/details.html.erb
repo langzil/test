@@ -1,0 +1,53 @@
+<style>
+  .wrap { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+  .title { text-align:center; margin-bottom: 12px; font-size: 24px; font-weight: 600; }
+  .sub { text-align:center; color:#555; margin-bottom: 16px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid #ccc; }
+  thead th { text-align:left; padding:10px 14px; background:#f6f6f6; color:#555; }
+  tbody td { padding:12px 14px; border-top:1px solid #e5e5e5; vertical-align:middle; }
+  .back { display:inline-block; margin-bottom:12px; text-decoration:none; color:#333; }
+</style>
+
+<div class="wrap">
+  <a href="<%= attendances_path %>" class="back">← Back to leaderboard</a>
+
+  <h1 class="title">Attendance Details</h1>
+  <div class="sub">
+    <strong><%= [@user.first_name, @user.last_name].reject(&:blank?).join(' ').presence || @user.email %></strong>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Event</th>
+        <th>When</th>
+        <th>Location</th>
+        <th>Points</th>
+        <th>Checked in at</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @attendances.each do |a| %>
+        <% e = a.event %>
+        <tr>
+          <td><%= e&.event_name || "Event ##{a.event_id}" %></td>
+          <td>
+            <% if e&.event_start %>
+              <%= e.event_start.strftime("%b %-d, %Y %l:%M %p") %>
+            <% else %>
+              —
+            <% end %>
+          </td>
+          <td><%= e&.event_location || "—" %></td>
+          <td><%= e&.event_points || 0 %></td>
+          <td>
+            <%= a.checked_in_at ? a.checked_in_at.strftime("%b %-d, %Y %l:%M %p") : "—" %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @attendances.blank? %>
+        <tr><td colspan="5" style="text-align:center; color:#777; padding:16px;">No attended events yet.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

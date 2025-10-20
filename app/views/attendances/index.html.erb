@@ -1,0 +1,55 @@
+<style>
+  .leader-wrap { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+  .leader-title { text-align: center; margin-bottom: 12px; font-size: 28px; font-weight: 600; }
+  .leader-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #ccc; }
+  .leader-table thead th { text-align: left; padding: 10px 14px; font-weight: 600; color: #555; background: #f6f6f6; }
+  .leader-table tbody td { padding: 12px 14px; border-top: 1px solid #e5e5e5; vertical-align: middle; }
+  .leader-rank { width: 40px; font-weight: 700; font-size: 18px; }
+  .leader-name { font-weight: 600; }
+  .leader-points { white-space: nowrap; color: #333; }
+  .leader-action { text-align: right; }
+  .btn { display: inline-block; padding: 8px 14px; border: 1px solid #444; border-radius: 10px; text-decoration: none; color: #111; }
+  .btn:hover { box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+  .highlight { background: #e8f9e8; } /* first row tint like your mock */
+</style>
+
+<div class="leader-wrap">
+  <!-- Centered title -->
+  <h1 class="leader-title">Points Leaderboard</h1>
+
+  <!-- Table -->
+  <table class="leader-table">
+    <colgroup>
+      <col style="width: 48px;">
+      <col>
+      <col style="width: 140px;">
+      <col style="width: 160px;">
+    </colgroup>
+
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Points</th>
+        <th class="leader-action">Action</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% @leaderboard.each_with_index do |u, idx| %>
+        <tr class="<%= idx.zero? ? 'highlight' : '' %>">
+          <td class="leader-rank"><%= idx + 1 %></td>
+          <td class="leader-name">
+            <%= ([u.first_name, u.last_name].reject(&:blank?).join(' ').presence || u.email) %>
+          </td>
+          <td class="leader-points">
+            <%= number_with_precision((u.total_points || 0).to_f, precision: 1) %> pts
+          </td>
+          <td class="leader-action">
+            <%= link_to "View details", attendance_details_path(u.id), class: "btn" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

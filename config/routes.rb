@@ -10,15 +10,21 @@ Rails.application.routes.draw do
   end
 
   resources :events
+  resources :attendances, only: [:index]
+  get "attendances/users/:id", to: "attendances#details", as: :attendance_details
   get "/profile", to: "users#show", as: :user_profile
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   #Admin-only routes
-  namespace :admins do
-    resources :attendances
-  end 
-  
+  # namespace :admins do
+  #   resources :attendances
+  # end 
+
+
   # Health check
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # Uncomment these if you need PWA support
+  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 end
