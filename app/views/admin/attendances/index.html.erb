@@ -60,7 +60,7 @@
 
           <td class="leader-action">
             <%= link_to "View details",
-                        attendance_details_path(u.id),
+                        admin_attendance_details_path(u.id),
                         class: "btn",
                         "aria-label": "View attendance details for #{[u.first_name, u.last_name].reject(&:blank?).join(' ').presence || u.email}" %>
           </td>

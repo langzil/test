@@ -9,8 +9,11 @@ Rails.application.routes.draw do
     get "users/sign_out", to: "users/sessions#destroy", as: :destroy_user_session
   end
 
-  resources :attendances, only: [:index]
-  get "attendances/users/:id", to: "attendances#details", as: :attendance_details
+   namespace :admin do
+    resources :attendances, only: [:index]
+    get "attendances/users/:id", to: "attendances#details", as: :attendance_details
+  end
+
   resources :events do
     member do
       post :check_in

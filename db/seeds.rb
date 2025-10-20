@@ -8,7 +8,7 @@ roles.each { |name| Role.find_or_create_by!(role_name: name) }
 
 # ---------- Users ----------
 users_data = [
-  { email: "smlamothe@tamu.edu", first_name: "Sophie", last_name: "Lamothe", role_name: "Admin" },
+  { email: "smlamothe@tamu.edu", first_name: "Sophie", last_name: "Lamothe", role_name: "Member" },
   { email: "jane.doe@tamu.edu",  first_name: "Jane",   last_name: "Doe",     role_name: "Member" },
   { email: "john.smith@tamu.edu", first_name: "John",   last_name: "Smith",   role_name: "Member" },
   { email: "maria.garcia@tamu.edu", first_name: "Maria", last_name: "Garcia", role_name: "Officer" },
