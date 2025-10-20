@@ -11,6 +11,6 @@
     <%= button_to "Destroy this event",
                 @event,
                 method: :delete,
-                form: { data: { turbo_confirm: "Delete "#{@event.event_name}"? This cannot be undone." } } %>
+                form: { data: { turbo_confirm: "Delete #{@event.event_name}? This cannot be undone." } } %>
   <% end %>
 </div>
