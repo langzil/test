@@ -52,7 +52,7 @@ Metrics/BlockLength:
 
 # Naming sanity checks
 Naming/MethodName:
-  Enable: true 
+  Enabled: true
   EnforcedStyle: snake_case
 Naming/ClassAndModuleCamelCase:
   Enabled: true

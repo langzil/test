@@ -47,6 +47,15 @@
               <span class="nav-text">Profile</span>
             <% end %>
           </li>
+
+          <% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
+            <li class="nav-item">
+              <%= link_to admin_users_path, class: "nav-link" do %>
+                <span class="nav-icon">👥</span>
+                <span class="nav-text">Manage Users</span>
+              <% end %>
+            </li>
+          <% end %>
         </ul>
         
         <div class="sidebar-footer">
