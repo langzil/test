@@ -3,10 +3,14 @@
 <%= render @event %>
 
 <div>
-  <%= link_to "Edit this event", edit_event_path(@event) %> |
+  <% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
+    <%= link_to "Edit this event", edit_event_path(@event) %> |
+  <% end %>
   <%= link_to "Back to events", events_path %>
-  <%= button_to "Destroy this event",
-              @event,
-              method: :delete,
-              form: { data: { turbo_confirm: "Delete “#{@event.event_name}”? This cannot be undone." } } %>
+  <% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
+    <%= button_to "Destroy this event",
+                @event,
+                method: :delete,
+                form: { data: { turbo_confirm: "Delete #{@event.event_name}? This cannot be undone." } } %>
+  <% end %>
 </div>

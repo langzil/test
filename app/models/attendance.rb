@@ -4,7 +4,7 @@ class Attendance < ApplicationRecord
 
   validates :event_id, presence: true
   validates :user_id, presence: true
-  validates :user_id, uniqueness: { scope: :event_id, message: "user has already registered for this event" }
+  validates :user_id, uniqueness: { scope: :event_id, message: "has already checked in for this event" }
 
   scope :checked_in, -> { where.not(checked_in_at: nil) }
   scope :not_checked_in, -> { where(checked_in_at: nil) }
