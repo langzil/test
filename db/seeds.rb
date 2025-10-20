@@ -22,12 +22,54 @@ zack.first_name = "Zack"
 zack.last_name = "Wilson"
 zack.uid = "105995677431567072607"
 zack.avatar_url = "https://lh3.googleusercontent.com/a/ACg8ocIucQ1zn1HpFGYY1IoMQI1NLfkTcxYRQhkPgLL9pVg0Qgv5wgI"
-zack.role = Role.find_by(role_name: "Admin")  # Change this to test different roles
+zack.role = Role.find_by(role_name: "Member")  # Changed to Member to test non-admin view
 zack.save!
+
+# Test users for role management testing
+puts "Creating test users..."
+
+test_member = User.find_or_initialize_by(email: "test.member@tamu.edu")
+test_member.first_name = "Test"
+test_member.last_name = "Member"
+test_member.uid = "test_member_uid_123"
+test_member.avatar_url = "https://via.placeholder.com/150"
+test_member.role = Role.find_by(role_name: "Member")
+test_member.total_points = 45
+test_member.save!
+
+test_alumni = User.find_or_initialize_by(email: "test.alumni@tamu.edu")
+test_alumni.first_name = "Test"
+test_alumni.last_name = "Alumni"
+test_alumni.uid = "test_alumni_uid_456"
+test_alumni.avatar_url = "https://via.placeholder.com/150"
+test_alumni.role = Role.find_by(role_name: "Alumni")
+test_alumni.total_points = 150
+test_alumni.save!
+
+test_visitor = User.find_or_initialize_by(email: "test.visitor@tamu.edu")
+test_visitor.first_name = "Test"
+test_visitor.last_name = "Visitor"
+test_visitor.uid = "test_visitor_uid_789"
+test_visitor.avatar_url = "https://via.placeholder.com/150"
+test_visitor.role = Role.find_by(role_name: "Visitor")
+test_visitor.total_points = 0
+test_visitor.save!
+
+puts "Created #{User.count} total users!"
 
 puts "Creating events..."
 
 events_data = [
+  {
+    event_name: "YAF Weekly Social - HAPPENING NOW!",
+    event_location: "Memorial Student Center, Room 201",
+    event_info: "Join us for our weekly social! Great opportunity to meet fellow members and discuss current events. Snacks provided!",
+    event_type: "Social",
+    event_start: 30.minutes.ago,
+    event_finish: 2.hours.from_now,
+    event_points: 10,
+    is_public: false
+  },
   {
     event_name: "Constitution Day Celebration",
     event_location: "Memorial Student Center",

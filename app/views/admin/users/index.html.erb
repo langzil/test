@@ -1,0 +1,60 @@
+<% content_for :title, "Manage Users" %>
+
+<h1 class="page-title">Manage Users</h1>
+
+<p class="admin-info">As an admin, you can change user roles below. Changes are logged for security.</p>
+
+<% if @users.any? %>
+  <table class="events-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone Number</th>
+        <th>Current Role</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @users.each do |user| %>
+        <tr>
+          <td><%= user.full_name %></td>
+          <td><%= user.email %></td>
+          <td>
+            <%= form_with url: admin_user_path(user), method: :patch, local: true, class: "inline-form" do |form| %>
+              <%= form.telephone_field :phone_number,
+                  value: user.phone_number,
+                  placeholder: "(000)-000-0000",
+                  class: "phone-input" %>
+              <%= form.hidden_field :role_id, value: user.role.id %>
+              <%= form.submit "Update",
+                  class: "update-phone-button" %>
+            <% end %>
+          </td>
+          <td>
+            <span class="role-badge role-<%= user.role.role_name.downcase %>">
+              <%= user.role.role_name %>
+            </span>
+          </td>
+          <td>
+            <%= form_with url: admin_user_path(user), method: :patch, local: true do |form| %>
+              <%= form.select :role_id,
+                  options_from_collection_for_select(@roles, :id, :role_name, user.role.id),
+                  {},
+                  { class: "role-select" } %>
+              <%= form.submit "Save Role",
+                  class: "save-role-button",
+                  data: { confirm: "Are you sure you want to change #{user.full_name}'s role?" } %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No users found in the system.</p>
+<% end %>
+
+<div class="admin-footer">
+  <%= link_to "Back to Events", events_path, class: "action-link" %>
+</div>

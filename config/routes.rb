@@ -14,6 +14,9 @@ Rails.application.routes.draw do
       post :check_in
     end
   end
+  namespace :admin do
+    resources :users, only: [:index, :update]
+  end
   get "/profile", to: "users#show", as: :user_profile
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
