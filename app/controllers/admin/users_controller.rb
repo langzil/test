@@ -36,7 +36,7 @@ class Admin::UsersController < ApplicationController
 
     if @user.update(role: new_role)
       # Log the role change with readable timestamp
-      timestamp = Time.current.in_time_zone('Central Time (US & Canada)').strftime('%m-%d-%Y %I:%M %p')
+      timestamp = Time.current.in_time_zone("Central Time (US & Canada)").strftime("%m-%d-%Y %I:%M %p")
       Rails.logger.info "ROLE CHANGE: Admin #{current_user.email} changed #{@user.email} from #{old_role.role_name} to #{new_role.role_name} at #{timestamp}"
 
       redirect_to admin_users_path, notice: "Successfully updated #{@user.full_name}'s role to #{new_role.role_name}."
