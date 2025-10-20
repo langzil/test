@@ -43,8 +43,9 @@
             <%= ([u.first_name, u.last_name].reject(&:blank?).join(' ').presence || u.email) %>
           </td>
           <td class="leader-points">
-            <%= number_with_precision((u.total_points || 0).to_f, precision: 1) %> pts
+            <%= number_with_precision((u.pts || 0).to_f, precision: 1) %> pts
           </td>
+
           <td class="leader-action">
             <%= link_to "View details", attendance_details_path(u.id), class: "btn" %>
           </td>

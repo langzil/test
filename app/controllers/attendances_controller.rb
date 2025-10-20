@@ -4,19 +4,18 @@ class AttendancesController < ApplicationController
   before_action :set_attendance, only: [:show, :edit, :update, :destroy]
 
   def index
-    # Leaderboard by total_points (NULL-safe, highest first)
-    @leaderboard = User
-      .select(:id, :first_name, :last_name, :email, :total_points)
-      .order(Arel.sql("COALESCE(total_points, 0) DESC"))
-
-    # Optional: show details panel when clicking “View details”
-    if params[:user_id].present?
-      @selected_user = User.find(params[:user_id])
-      @user_attendances = Attendance
-        .includes(:event)
-        .where(user_id: @selected_user.id)
-        .order(created_at: :desc)
-    end
+    @leaderboard =
+      User.left_joins(attendances: :event)
+          .group('users.id')
+          .select(
+            'users.id, users.first_name, users.last_name, users.email,
+            COALESCE(SUM(CASE
+              WHEN attendances.checked_in_at IS NOT NULL
+                THEN COALESCE(events.event_points, 0)
+              ELSE 0
+            END), 0) AS pts'
+          )
+          .order('pts DESC')
   end
 
   def show; end
@@ -60,11 +59,11 @@ class AttendancesController < ApplicationController
     @user = User.find(params[:id])
 
     # Events this user has actually checked in to (change filter if you want all)
-    @attendances = Attendance
+    @user_attendances = Attendance
       .includes(:event)
       .where(user_id: @user.id)
       .where.not(checked_in_at: nil)
-      .order("events.event_start NULLS LAST") 
+      .order(Arel.sql('attendances.checked_in_at DESC NULLS LAST'))
   end
 
   private
