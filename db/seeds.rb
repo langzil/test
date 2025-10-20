@@ -22,7 +22,7 @@ zack.first_name = "Zack"
 zack.last_name = "Wilson"
 zack.uid = "105995677431567072607"
 zack.avatar_url = "https://lh3.googleusercontent.com/a/ACg8ocIucQ1zn1HpFGYY1IoMQI1NLfkTcxYRQhkPgLL9pVg0Qgv5wgI"
-zack.role = Role.find_by(role_name: "Member")  # Changed to Member to test non-admin view
+zack.role = Role.find_by(role_name: "Admin")  # Changed to Member to test non-admin view
 zack.save!
 
 # Test users for role management testing
