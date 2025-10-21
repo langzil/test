@@ -25,12 +25,6 @@ Rails.application.routes.draw do
   get "/profile", to: "users#show", as: :user_profile
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
-  #Admin-only routes
-  # namespace :admins do
-  #   resources :attendances
-  # end 
-
-
   # Health check
   get "up" => "rails/health#show", as: :rails_health_check
 

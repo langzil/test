@@ -56,9 +56,7 @@
                 <span class="nav-text">Attendance</span>
               <% end %>
             </li>
-          <% end %>
 
-          <% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
             <li class="nav-item">
               <%= link_to admin_users_path, class: "nav-link" do %>
                 <span class="nav-icon">👥</span>
