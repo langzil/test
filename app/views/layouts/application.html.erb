@@ -1,29 +1,91 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Freedom App" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
+    <title>GoogleOauthDevise</title>
+
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
-    <%= yield :head %>
-
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "events",  "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "navbar",  "data-turbo-track": "reload" %>  
+    
     <%= javascript_importmap_tags %>
-    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+
+
+    <style>
+      .flash__alert { color: red; }
+      .flash__notice { color: blue; }
+      .flash__success { color: green; }
+    </style>
   </head>
 
   <body>
-    <%= yield %>
+    <div class="app-container">
+      <!-- Left Sidebar Navigation -->
+      <nav class="sidebar">
+        <div class="sidebar-header">
+          <h2>Young Americans for Freedom</h2>
+        </div>
+        
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <%= link_to events_path, class: "nav-link" do %>
+              <span class="nav-icon">📅</span>
+              <span class="nav-text">Events</span>
+            <% end %>
+          </li>
+          
+          <li class="nav-item">
+            <%= link_to "#", class: "nav-link" do %>
+              <span class="nav-icon">💬</span>
+              <span class="nav-text">Chatrooms</span>
+            <% end %>
+          </li>
+          
+          <li class="nav-item">
+            <%= link_to user_profile_path, class: "nav-link" do %>
+              <span class="nav-icon">👤</span>
+              <span class="nav-text">Profile</span>
+            <% end %>
+          </li>
+          
+          <% if user_signed_in? && current_user&.role&.role_name == "Admin" %>
+            <li class="nav-item">
+              <%= link_to admin_attendances_path, class: "nav-link" do %>
+                <span class="nav-icon">✅</span>
+                <span class="nav-text">Attendance</span>
+              <% end %>
+            </li>
+
+            <li class="nav-item">
+              <%= link_to admin_users_path, class: "nav-link" do %>
+                <span class="nav-icon">👥</span>
+                <span class="nav-text">Manage Users</span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+
+        <div class="sidebar-footer">
+          <%= link_to destroy_user_session_path, class: "nav-link" do %>
+            <span class="nav-icon">🚪</span>
+            <span class="nav-text">Sign Out</span>
+          <% end %>
+        </div>
+      </nav>
+
+      <!-- Main Content Area -->
+      <main class="main-content">
+        <% if flash.any? %>
+          <% flash.each do |key, value| %>
+            <section class="flash flash__<%= key %>">
+              <%= value.is_a?(String) ? value.html_safe : value.to_s %>
+            </section>
+          <% end %>
+        <% end %>
+
+        <%= yield %>
+      </main>
+    </div>
   </body>
 </html>

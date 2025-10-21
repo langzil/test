@@ -1,0 +1,32 @@
+<h1><%= @user.first_name %> <%= @user.last_name %>'s Profile</h1>
+
+<div class="profile-info">
+  <% if @user.avatar_url.present? %>
+    <img src="<%= @user.avatar_url %>" alt="Avatar" width="100">
+  <% end %>
+
+  <p><strong>Email:</strong> <%= @user.email %></p>
+  <p><strong>Phone:</strong> <%= @user.phone_number %></p>
+  <p><strong>Role:</strong> <%= @user.role.role_name %></p>
+  <p><strong>Total Points:</strong> <%= @user.total_points || 0 %></p>
+</div>
+
+<hr>
+
+<h2>Events Attended</h2>
+
+<% if @attendances.any? %>
+  <ul>
+    <% @attendances.each do |attendance| %>
+      <li>
+        <strong><%= attendance.event.event_name %></strong>
+        <br>
+        <%= attendance.event.event_location %>
+        <br>
+        <%= attendance.event.event_start.strftime("%B %d, %Y %l:%M %p") %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p>You have not attended any events yet.</p>
+<% end %>

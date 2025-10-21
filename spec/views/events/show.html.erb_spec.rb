@@ -1,18 +1,30 @@
 require 'rails_helper'
 
 RSpec.describe "events/show", type: :view do
-  before(:each) do
-    assign(:event, Event.create!(
-      event_name: "Event Name",
-      location: "Location",
-      description: "MyText"
-    ))
+  include Devise::Test::ControllerHelpers
+
+  before do
+    Role.create!(role_name: "Admin")
+    Role.create!(role_name: "Member")
+
+    admin_user = User.create!(
+      email: "admin@example.com",
+      uid: "admin_123",
+      first_name: "Admin",
+      last_name: "User",
+      role: Role.find_by(role_name: "Admin")
+    )
+
+    sign_in admin_user
+    assign(:event, create(:event, event_name: "Event Name", event_location: "Location", event_info: "Info"))
+
+    allow(view).to receive(:current_user).and_return(nil)
   end
 
   it "renders attributes in <p>" do
     render
     expect(rendered).to match(/Event Name/)
     expect(rendered).to match(/Location/)
-    expect(rendered).to match(/MyText/)
+    expect(rendered).to match(/Info/)
   end
 end

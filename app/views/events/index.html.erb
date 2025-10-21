@@ -1,16 +1,95 @@
-<p style="color: green"><%= notice %></p>
+<% content_for :title, "Events Page" %>
 
-<% content_for :title, "Events" %>
+<h1 class="page-title">Events</h1>
 
-<h1>Events</h1>
+<h2 class="current-events-heading">Current Events</h2>
+<% if @current_events.any? %>
+  <table class="events-table">
+    <thead>
+      <tr>
+        <th>Event Name</th>
+        <th>Location</th>
+        <th>Info</th>
+        <th>Type</th>
+        <th>Start</th>
+        <th>Finish</th>
+        <th>Speaker</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @current_events.each do |event| %>
+        <tr>
+          <td><%= event.event_name %></td>
+          <td><%= event.event_location %></td>
+          <td><%= event.event_info %></td>
+          <td><%= event.event_type %></td>
+          <td><%= event.event_start.in_time_zone('Central Time (US & Canada)').strftime('%m-%d-%Y %I:%M %p') %></td>
+          <td><%= event.event_finish.in_time_zone('Central Time (US & Canada)').strftime('%m-%d-%Y %I:%M %p') %></td>
+          <td><%= event.display_speaker_name %></td>
+          <td style = "text-align: center;">
+            <%= link_to "Show More", event_path(event), class: "action-link" %> 
+            
+            <% if user_signed_in? && event.active? && event.can_check_in?(current_user) %>
+              <% if event.user_checked_in?(current_user) %>
+                <span class="checked-in-badge">✓ Checked In</span>
+              <% else %>
+                <%= button_to "Check In", check_in_event_path(event), method: :post, class: "check-in-button" %>
+              <% end %>
+            <% end %>
+            <% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
+              | <%= link_to "Edit", edit_event_path(event), class: "action-link" %> |
+              <%= link_to "Delete", event, method: :delete, data: { confirm: "Are you sure?" }, class: "action-link delete" %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No current events at this time.</p>
+<% end %>
 
-<div id="events">
-  <% @events.each do |event| %>
-    <%= render event %>
-    <p>
-      <%= link_to "Show this event", event %>
-    </p>
-  <% end %>
-</div>
+<h2 class="past-events-heading">Past Events</h2>
+<% if @past_events.any? %>
+  <table class="events-table">
+    <thead>
+      <tr>
+        <th>Event Name</th>
+        <th>Location</th>
+        <th>Info</th>
+        <th>Type</th>
+        <th>Start</th>
+        <th>Finish</th>
+        <th>Speaker</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @past_events.each do |event| %>
+        <tr>
+          <td><%= event.event_name %></td>
+          <td><%= event.event_location %></td>
+          <td><%= event.event_info %></td>
+          <td><%= event.event_type %></td>
+          <td><%= event.event_start.in_time_zone('Central Time (US & Canada)').strftime('%m-%d-%Y %I:%M %p') %></td>
+          <td><%= event.event_finish.in_time_zone('Central Time (US & Canada)').strftime('%m-%d-%Y %I:%M %p') %></td>
+          <td><%= event.display_speaker_name %></td>
+          <td style = "text-align: center;">
+            <%= link_to "Show More", event_path(event), class: "action-link" %>
+            <% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
+              | <%= link_to "Edit", edit_event_path(event), class: "action-link" %> |
+              <%= link_to "Delete", event, method: :delete, data: { confirm: "Are you sure?" }, class: "action-link delete" %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No past events.</p>
+<% end %>
 
-<%= link_to "New event", new_event_path %>
+<% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
+  <%= link_to "New Event", new_event_path, class: "new-event-button" %>
+<% end %>  
