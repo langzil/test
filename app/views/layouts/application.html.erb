@@ -8,6 +8,7 @@
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "events",  "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "navbar",  "data-turbo-track": "reload" %>  
+    
     <%= javascript_importmap_tags %>
 
 
@@ -47,6 +48,15 @@
               <span class="nav-text">Profile</span>
             <% end %>
           </li>
+          
+          <% if user_signed_in? && current_user&.role&.role_name == "Admin" %>
+            <li class="nav-item">
+              <%= link_to admin_attendances_path, class: "nav-link" do %>
+                <span class="nav-icon">✅</span>
+                <span class="nav-text">Attendance</span>
+              <% end %>
+            </li>
+          <% end %>
 
           <% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
             <li class="nav-item">
@@ -57,7 +67,7 @@
             </li>
           <% end %>
         </ul>
-        
+
         <div class="sidebar-footer">
           <%= link_to destroy_user_session_path, class: "nav-link" do %>
             <span class="nav-icon">🚪</span>

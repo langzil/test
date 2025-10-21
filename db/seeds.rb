@@ -1,65 +1,156 @@
 # db/seeds.rb
-roles = ["Member", "Admin", "Alumni", "Visitor"]
-roles.each do |name|
+puts "Seeding ..."
+
+# ---------- Roles ----------
+# Union of both sets (your roles + incoming roles)
+%w[Admin Officer Member Alumni Visitor].each do |name|
   Role.find_or_create_by!(role_name: name)
 end
 
-# Find or create the user (won't error if already exists)
-sophie = User.find_or_initialize_by(email: "smlamothe@tamu.edu")
-sophie.first_name = "Sophie"
-sophie.last_name = "Lamothe"
-sophie.uid = "105261231072010589964"
-sophie.avatar_url = "https://lh3.googleusercontent.com/a/ACg8ocK3txfQtoBQGgNya9nXWxi3_oBev-UqkBIY-i7wKmM1uy1INNM"
-sophie.role = Role.find_by(role_name: "Admin")
-sophie.save!
+# ---------- Helpers ----------
+def set_optional_user_fields!(user, uid: nil, avatar_url: nil, total_points: nil)
+  user.uid         = uid if uid && user.respond_to?(:uid=)
+  user.avatar_url  = avatar_url if avatar_url && user.respond_to?(:avatar_url=)
+  user.total_points = total_points if !total_points.nil? && user.respond_to?(:total_points=)
 
-# TESTING DIFFERENT ROLES:
-# Change the role_name below to test different views
-# Options: "Admin", "Member", "Alumni", "Visitor"
-# After changing, run: docker exec -w /rails_app <container_name> rails db:seed
-zack = User.find_or_initialize_by(email: "zack.wilson@tamu.edu")
-zack.first_name = "Zack"
-zack.last_name = "Wilson"
-zack.uid = "105995677431567072607"
-zack.avatar_url = "https://lh3.googleusercontent.com/a/ACg8ocIucQ1zn1HpFGYY1IoMQI1NLfkTcxYRQhkPgLL9pVg0Qgv5wgI"
-zack.role = Role.find_by(role_name: "Admin")  # Changed to Member to test non-admin view
-zack.save!
+  # For Devise confirmable apps
+  user.confirmed_at = Time.current if user.respond_to?(:confirmed_at) && user.confirmed_at.nil?
 
-# Test users for role management testing
-puts "Creating test users..."
+  # For database_authenticatable apps (some projects won’t have password)
+  if user.respond_to?(:password=) && user.respond_to?(:encrypted_password) && user.encrypted_password.blank?
+    user.password = SecureRandom.hex(8)
+  end
+end
 
-test_member = User.find_or_initialize_by(email: "test.member@tamu.edu")
-test_member.first_name = "Test"
-test_member.last_name = "Member"
-test_member.uid = "test_member_uid_123"
-test_member.avatar_url = "https://via.placeholder.com/150"
-test_member.role = Role.find_by(role_name: "Member")
-test_member.total_points = 45
-test_member.save!
+def upsert_user!(email:, first_name:, last_name:, role_name:, uid: nil, avatar_url: nil, total_points: nil)
+  role = Role.find_by!(role_name: role_name)
+  user = User.find_or_initialize_by(email: email)
+  user.first_name = first_name
+  user.last_name  = last_name
+  user.role       = role
+  set_optional_user_fields!(user, uid: uid, avatar_url: avatar_url, total_points: total_points)
+  user.save!
+  user
+end
 
-test_alumni = User.find_or_initialize_by(email: "test.alumni@tamu.edu")
-test_alumni.first_name = "Test"
-test_alumni.last_name = "Alumni"
-test_alumni.uid = "test_alumni_uid_456"
-test_alumni.avatar_url = "https://via.placeholder.com/150"
-test_alumni.role = Role.find_by(role_name: "Alumni")
-test_alumni.total_points = 150
-test_alumni.save!
+def upsert_event!(attrs)
+  e = Event.find_or_initialize_by(event_name: attrs[:event_name])
+  e.assign_attributes(attrs)
+  e.save!
+  e
+end
 
-test_visitor = User.find_or_initialize_by(email: "test.visitor@tamu.edu")
-test_visitor.first_name = "Test"
-test_visitor.last_name = "Visitor"
-test_visitor.uid = "test_visitor_uid_789"
-test_visitor.avatar_url = "https://via.placeholder.com/150"
-test_visitor.role = Role.find_by(role_name: "Visitor")
-test_visitor.total_points = 0
-test_visitor.save!
+def check_in(user, event, at: Time.current - rand(1..72).hours)
+  Attendance.find_or_create_by!(user_id: user.id, event_id: event.id) do |a|
+    a.checked_in_at = at
+  end
+end
 
-puts "Created #{User.count} total users!"
+# ---------- Users ----------
+# Your core users (for leaderboard testing)
+core_users = [
+  { email: "smlamothe@tamu.edu", first_name: "Sophie", last_name: "Lamothe", role_name: "Admin" }, # change here if you want Admin by default
+  { email: "jane.doe@tamu.edu",  first_name: "Jane",   last_name: "Doe",     role_name: "Member" },
+  { email: "john.smith@tamu.edu", first_name: "John",   last_name: "Smith",   role_name: "Member" },
+  { email: "maria.garcia@tamu.edu", first_name: "Maria", last_name: "Garcia", role_name: "Officer" },
+  { email: "zack.wilson@tamu.edu", first_name: "Zack",  last_name: "Wilson",  role_name: "Admin" } # you can switch to Member to test non-admin
+]
 
-puts "Creating events..."
+# Incoming “role management test users” (OAuth-friendly)
+role_test_users = [
+  {
+    email: "zack.wilson@tamu.edu",
+    first_name: "Zack", last_name: "Wilson", role_name: "Admin",
+    uid: "105995677431567072607",
+    avatar_url: "https://lh3.googleusercontent.com/a/ACg8ocIucQ1zn1HpFGYY1IoMQI1NLfkTcxYRQhkPgLL9pVg0Qgv5wgI"
+  },
+  {
+    email: "test.member@tamu.edu",
+    first_name: "Test", last_name: "Member", role_name: "Member",
+    uid: "test_member_uid_123", avatar_url: "https://via.placeholder.com/150", total_points: 45
+  },
+  {
+    email: "test.alumni@tamu.edu",
+    first_name: "Test", last_name: "Alumni", role_name: "Alumni",
+    uid: "test_alumni_uid_456", avatar_url: "https://via.placeholder.com/150", total_points: 150
+  },
+  {
+    email: "test.visitor@tamu.edu",
+    first_name: "Test", last_name: "Visitor", role_name: "Visitor",
+    uid: "test_visitor_uid_789", avatar_url: "https://via.placeholder.com/150", total_points: 0
+  }
+]
 
+# Upsert all users (no duplicates; idempotent)
+(core_users + role_test_users).each { |attrs| upsert_user!(**attrs) }
+puts "Users: #{User.count}"
+
+# Convenience references
+sophie = User.find_by(email: "smlamothe@tamu.edu")
+jane   = User.find_by(email: "jane.doe@tamu.edu")
+john   = User.find_by(email: "john.smith@tamu.edu")
+maria  = User.find_by(email: "maria.garcia@tamu.edu")
+zack   = User.find_by(email: "zack.wilson@tamu.edu")
+
+# ---------- Events ----------
+# Merge both event lists (kept unique by event_name)
+now = Time.current
 events_data = [
+  # Your shorter list
+  {
+    event_name: "Constitution Day Celebration",
+    event_location: "Memorial Student Center",
+    event_info: "Celebrate Constitution Day with food, games, and discussions.",
+    event_type: "Social",
+    event_start: now + 2.days,
+    event_finish: now + 2.days + 3.hours,
+    event_points: 10,
+    is_public: true
+  },
+  {
+    event_name: "Monthly Chapter Meeting",
+    event_location: "MSC 2400",
+    event_info: "Organizational updates and upcoming events.",
+    event_type: "General meeting",
+    event_start: now + 3.days,
+    event_finish: now + 3.days + 90.minutes,
+    event_points: 15,
+    is_public: false
+  },
+  {
+    event_name: "The Future of Conservative Policy",
+    event_location: "Rudder Auditorium",
+    event_info: "Discussion on conservative principles in policy-making.",
+    event_type: "Speaker Event",
+    speaker_name: "Ben Shapiro",
+    event_start: now + 1.week,
+    event_finish: now + 1.week + 90.minutes,
+    event_points: 20,
+    is_public: true
+  },
+  {
+    event_name: "Reagan Movie Night",
+    event_location: "Commons",
+    event_info: "Movie screening with popcorn and refreshments.",
+    event_type: "Social",
+    event_start: now + 5.days,
+    event_finish: now + 5.days + 3.hours,
+    event_points: 10,
+    is_public: true
+  },
+  {
+    event_name: "Free Speech on Campus",
+    event_location: "Zachry Engineering Center",
+    event_info: "Protecting First Amendment rights on campus.",
+    event_type: "Speaker Event",
+    speaker_name: "Greg Lukianoff",
+    event_start: now + 10.days,
+    event_finish: now + 10.days + 2.hours,
+    event_points: 20,
+    is_public: true
+  },
+
+  # Incoming longer list (kept only unique names; duplicates above are already covered)
   {
     event_name: "YAF Weekly Social - HAPPENING NOW!",
     event_location: "Memorial Student Center, Room 201",
@@ -68,68 +159,6 @@ events_data = [
     event_start: 30.minutes.ago,
     event_finish: 2.hours.from_now,
     event_points: 10,
-    is_public: false
-  },
-  {
-    event_name: "Constitution Day Celebration",
-    event_location: "Memorial Student Center",
-    event_info: "Celebrate Constitution Day with food, games, and discussions about our founding principles and individual liberty.",
-    event_type: "Social",
-    event_start: 2.days.from_now.change(hour: 17, min: 0),
-    event_finish: 2.days.from_now.change(hour: 20, min: 0),
-    event_points: 10,
-    is_public: true
-  },
-  {
-    event_name: "Monthly Chapter Meeting",
-    event_location: "MSC 2400",
-    event_info: "Monthly meeting to discuss upcoming events, activism opportunities, and organizational updates. All members encouraged to attend.",
-    event_type: "General meeting",
-    event_start: 3.days.from_now.change(hour: 18, min: 0),
-    event_finish: 3.days.from_now.change(hour: 19, min: 30),
-    event_points: 15,
-    is_public: false
-  },
-  {
-    event_name: "The Future of Conservative Policy",
-    event_location: "Rudder Auditorium",
-    event_info: "Join us for an insightful discussion on the future of conservative principles in American politics and policy-making.",
-    event_type: "Speaker Event",
-    speaker_name: "Ben Shapiro, Political Commentator and Author",
-    event_start: 1.week.from_now.change(hour: 18, min: 30),
-    event_finish: 1.week.from_now.change(hour: 20, min: 0),
-    event_points: 20,
-    is_public: true
-  },
-  {
-    event_name: "Reagan Movie Night",
-    event_location: "Commons",
-    event_info: "Movie screening of the new Reagan biopic. Popcorn and refreshments provided!",
-    event_type: "Social",
-    event_start: 5.days.from_now.change(hour: 19, min: 0),
-    event_finish: 5.days.from_now.change(hour: 22, min: 0),
-    event_points: 10,
-    is_public: true
-  },
-  {
-    event_name: "Free Speech on Campus",
-    event_location: "Zachry Engineering Center",
-    event_info: "A critical discussion on protecting First Amendment rights on college campuses and combating censorship.",
-    event_type: "Speaker Event",
-    speaker_name: "Greg Lukianoff, President of FIRE",
-    event_start: 10.days.from_now.change(hour: 17, min: 0),
-    event_finish: 10.days.from_now.change(hour: 19, min: 0),
-    event_points: 20,
-    is_public: true
-  },
-  {
-    event_name: "Fall Semester Planning Meeting",
-    event_location: "Evans Library Conference Room",
-    event_info: "Important planning meeting for fall semester events and activism initiatives. Officer attendance required.",
-    event_type: "General meeting",
-    event_start: 2.weeks.from_now.change(hour: 18, min: 0),
-    event_finish: 2.weeks.from_now.change(hour: 19, min: 30),
-    event_points: 15,
     is_public: false
   },
   {
@@ -155,10 +184,34 @@ events_data = [
   }
 ]
 
-events_data.each do |event_attrs|
-  Event.find_or_create_by!(event_name: event_attrs[:event_name]) do |event|
-    event.assign_attributes(event_attrs)
-  end
-end
+events = events_data.uniq { |e| e[:event_name] }.map { |attrs| upsert_event!(attrs) }
+puts "Events: #{Event.count}"
 
-puts "Seeded #{Event.count} total events!"
+# Quick lookup by name
+find_event = ->(name) { Event.find_by(event_name: name) }
+con_day  = find_event.call("Constitution Day Celebration")
+meeting  = find_event.call("Monthly Chapter Meeting")
+policy   = find_event.call("The Future of Conservative Policy")
+reagan   = find_event.call("Reagan Movie Night")
+speech   = find_event.call("Free Speech on Campus")
+
+# ---------- Attendances (sample check-ins for leaderboard) ----------
+[sophie, jane, john, maria, zack].compact!
+if sophie && con_day then check_in(sophie, con_day) end
+if sophie && meeting then check_in(sophie, meeting) end
+if sophie && policy  then check_in(sophie, policy)  end
+
+if jane && con_day   then check_in(jane, con_day)   end
+if jane && reagan    then check_in(jane, reagan)    end
+
+if john && meeting   then check_in(john, meeting)   end
+if john && speech    then check_in(john, speech)    end
+
+if maria && policy   then check_in(maria, policy)   end
+if maria && reagan   then check_in(maria, reagan)   end
+if maria && speech   then check_in(maria, speech)   end
+
+if zack && con_day   then check_in(zack, con_day)   end
+
+puts "Attendances: #{Attendance.count}"
+puts "Done."

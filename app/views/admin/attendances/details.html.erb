@@ -1,0 +1,103 @@
+<style>
+  /* Utility: screen-reader only */
+  .sr-only {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0);
+    white-space: nowrap; border: 0;
+  }
+
+  .page-wrap { max-width: 1100px; margin: 1rem auto; padding: 0 1rem; }
+  .skip-link {
+    position: absolute; left: -999px; top: -999px;
+    background: #0b5fff; color: #fff; padding: .5rem .75rem; border-radius: .25rem;
+  }
+  .skip-link:focus { left: 1rem; top: 1rem; z-index: 1000; }
+
+  a, button { outline-color: #0b5fff; }
+  a:focus, button:focus { outline: 3px solid #0b5fff; outline-offset: 2px; }
+
+  .back-link { display: inline-block; margin-bottom: .75rem; color: #0b5fff; text-decoration: none; }
+  .back-link:focus, .back-link:hover { text-decoration: underline; }
+
+  h1 { text-align: center; margin: .5rem 0; font-size: 2rem; }
+  h2 { text-align: center; margin: 0 0 1rem; color: #444; font-size: 1.125rem; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #cfcfcf; }
+  caption { text-align: left; padding: .5rem .875rem; color: #333; font-weight: 600; }
+  thead th {
+    text-align: left; padding: .75rem .875rem; background: #f2f4f7;
+    color: #27303f; border-bottom: 1px solid #cfcfcf;
+  }
+  tbody td { padding: .875rem; border-top: 1px solid #e6e6e6; vertical-align: middle; }
+  tbody tr:nth-child(even) { background: #f9fbfc; } /* subtle zebra for readability */
+
+  /* Ensure timestamps wrap nicely on narrow screens */
+  td time { white-space: nowrap; }
+</style>
+
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<div class="page-wrap" role="region" aria-labelledby="page-title">
+  <%= link_to "← Back to leaderboard", admin_attendances_path,
+      class: "back-link",
+      "aria-label": "Go back to the Points Leaderboard" %>
+
+  <h1 id="page-title">Attendance Details</h1>
+  <h2><%= [@user.first_name, @user.last_name].reject(&:blank?).join(' ').presence || @user.email %></h2>
+
+  <main id="main" role="main" class="table-wrap">
+    <table>
+      <caption class="sr-only">
+        Events attended by <%= [@user.first_name, @user.last_name].reject(&:blank?).join(' ').presence || @user.email %>,
+        sorted by most recent check-in time first
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Event</th>
+          <th scope="col">When</th>
+          <th scope="col">Location</th>
+          <th scope="col">Points</th>
+          <th scope="col">Checked in at</th>
+        </tr>
+      </thead>
+      <tbody>
+    <% if @user_attendances.present? %>
+        <% @user_attendances.each do |a| %>
+        <% e = a.event %>
+        <tr>
+            <td><%= e&.event_name || "Event ##{a.event_id}" %></td>
+            <td>
+            <% if e&.event_start %>
+                <time datetime="<%= e.event_start.iso8601 %>">
+                <%= e.event_start.in_time_zone.strftime("%b %-d, %Y %-l:%M %p") %>
+                </time>
+            <% else %>
+                —
+            <% end %>
+            </td>
+            <td><%= e&.event_location || "—" %></td>
+            <td><%= e&.event_points || 0 %></td>
+            <td>
+            <% if a.checked_in_at %>
+                <time datetime="<%= a.checked_in_at.iso8601 %>">
+                <%= a.checked_in_at.in_time_zone.strftime("%b %-d, %Y %-l:%M %p") %>
+                </time>
+            <% else %>
+                —
+            <% end %>
+            </td>
+        </tr>
+        <% end %>
+    <% else %>
+        <tr>
+        <td colspan="5">No attendance records yet.</td>
+        </tr>
+    <% end %>
+    </tbody>
+
+    </table>
+  </main>
+</div>
