@@ -1,5 +1,4 @@
 Rails.application.routes.draw do
-  root "events#index"
 
   devise_for :users, controllers: {
   omniauth_callbacks: "users/omniauth_callbacks"
@@ -7,6 +6,14 @@ Rails.application.routes.draw do
   devise_scope :user do
     get "users/sign_in",  to: "users/sessions#new",     as: :new_user_session
     get "users/sign_out", to: "users/sessions#destroy", as: :destroy_user_session
+  end
+
+  authenticated :user do
+    root to: "events#index", as: :authenticated_root
+  end
+
+  unauthenticated do
+    root to: "users/sessions#new", as: :unauthenticated_root
   end
 
    namespace :admin do
@@ -18,6 +25,9 @@ Rails.application.routes.draw do
     member do
       post :check_in
     end
+  end
+  namespace :admin do
+    resources :users, only: [:index, :update]
   end
   get "/profile", to: "users#show", as: :user_profile
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
