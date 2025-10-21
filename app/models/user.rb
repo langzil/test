@@ -11,7 +11,7 @@ class User < ApplicationRecord
   validates :last_name, presence: true
 
   def self.from_google(email:, first_name:, last_name:, uid:, avatar_url:)
-    default_role = Role.find_by(role_name: "Member") || Role.first
+    default_role = Role.find_by(role_name: "Visitor") || Role.first
     user = find_or_initialize_by(email: email)
 
     user.assign_attributes(
