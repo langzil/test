@@ -3,8 +3,8 @@ require 'rails_helper'
 
 RSpec.describe 'Viewing all Events', type: :feature do
   before do
-    Role.create!(role_name: "Admin")
-    Role.create!(role_name: "Member")
+    Role.find_or_create_by!(role_name: "Admin")
+    Role.find_or_create_by!(role_name: "Member")
   end
 
   def login_admin!
@@ -74,8 +74,8 @@ end
 
 RSpec.describe 'Creating an Event', type: :feature do
   before do
-    Role.create!(role_name: "Admin")
-    Role.create!(role_name: "Member")
+    Role.find_or_create_by!(role_name: "Admin")
+    Role.find_or_create_by!(role_name: "Member")
   end
 
   def login_admin!
@@ -126,8 +126,8 @@ end
 # testing event update
 RSpec.describe 'Updating an Event', type: :feature do
   before do
-    Role.create!(role_name: "Admin")
-    Role.create!(role_name: "Member")
+    Role.find_or_create_by!(role_name: "Admin")
+    Role.find_or_create_by!(role_name: "Member")
   end
 
   def login_admin!
@@ -203,8 +203,8 @@ end
 
 RSpec.describe 'Current and Past Events Display', type: :feature do
   before do
-    Role.create!(role_name: "Admin")
-    Role.create!(role_name: "Member")
+    Role.find_or_create_by!(role_name: "Admin")
+    Role.find_or_create_by!(role_name: "Member")
   end
 
   def login_admin!

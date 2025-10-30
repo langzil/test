@@ -4,8 +4,8 @@ RSpec.describe "events/show", type: :view do
   include Devise::Test::ControllerHelpers
 
   before do
-    Role.create!(role_name: "Admin")
-    Role.create!(role_name: "Member")
+    Role.find_or_create_by!(role_name: "Admin")
+    Role.find_or_create_by!(role_name: "Member")
 
     admin_user = User.create!(
       email: "admin@example.com",

@@ -12,6 +12,7 @@ class ChatroomsController < ApplicationController
 
   def show
     # You can preload messages or handle ActionCable streams here
+    @chatroom = Chatroom.find(params[:id])
     @messages = @chatroom.messages.order(created_at: :asc)
     @message = Message.new
   end

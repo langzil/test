@@ -4,8 +4,8 @@ RSpec.describe "/events", type: :request do
   include Warden::Test::Helpers
 
   before do
-    Role.create!(role_name: "Admin")
-    Role.create!(role_name: "Member")
+    Role.find_or_create_by!(role_name: "Admin")
+    Role.find_or_create_by!(role_name: "Member")
   end
 
   let!(:admin) { User.create!(email: "admin@example.com", uid: "12345", first_name: "Test", last_name: "Admin", role: Role.find_by(role_name: "Admin")) }

@@ -3,8 +3,8 @@ require 'rails_helper'
 
 RSpec.describe 'Navbar Navigation', type: :feature do
   before do
-    Role.create!(role_name: "Admin")
-    Role.create!(role_name: "Member")
+    Role.find_or_create_by!(role_name: "Admin")
+    Role.find_or_create_by!(role_name: "Member")
   end
 
   def login_admin!
