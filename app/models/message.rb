@@ -8,13 +8,13 @@ class Message < ApplicationRecord
 
   scope :recent, -> { order(created_at: :desc) }
   scope :oldest_first, -> { order(created_at: :asc) }
-  scope :expired, -> { where('created_at < ?', 365.days.ago) }
+  scope :expired, -> { where("created_at < ?", 365.days.ago) }
 
   def sender_name
     user.full_name
   end
 
-  after_create_commit -> {broadcast_append_to chatroom}
+  after_create_commit -> { broadcast_append_to chatroom }
 
   private
 

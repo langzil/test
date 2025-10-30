@@ -39,7 +39,7 @@ class ChatroomsController < ApplicationController
     redirect_to chatrooms_path, notice: "Chatroom deleted successfully."
   end
 
-  
+
 
   private
 
