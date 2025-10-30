@@ -1,6 +1,8 @@
 <h1><%= @chatroom.chatroom_name %></h1>
 
-<div id="messages">
+<%= turbo_stream_from @chatroom %>
+
+<div id="<%= dom_id(@chatroom, :messages) %>">
   <%= render @messages %>
 </div>
 
@@ -8,9 +10,3 @@
   <%= form.text_field :message_context, placeholder: "Type your message...", autofocus: true %>
   <%= form.submit "Send" %>
 <% end %>
-
-<script>
-  document.addEventListener("turbo:load", () => {
-    window.createChatroomChannel(<%= @chatroom.id %>)
-  })
-</script>
