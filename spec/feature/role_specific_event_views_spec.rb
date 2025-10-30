@@ -3,10 +3,10 @@ require 'rails_helper'
 RSpec.describe 'Role-Specific Event Views', type: :feature do
   # Setup roles before each test
   before do
-    Role.create!(role_name: "Admin")
-    Role.create!(role_name: "Member")
-    Role.create!(role_name: "Alumni")
-    Role.create!(role_name: "Visitor")
+    Role.find_or_create_by!(role_name: "Admin")
+    Role.find_or_create_by!(role_name: "Member")
+    Role.find_or_create_by!(role_name: "Alumni")
+    Role.find_or_create_by!(role_name: "Visitor")
   end
 
   # Helper method to create a user with a specific role

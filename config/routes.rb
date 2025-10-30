@@ -1,6 +1,8 @@
 Rails.application.routes.draw do
+  get "messages/create"
   root "events#index"
 
+ 
   devise_for :users, controllers: {
   omniauth_callbacks: "users/omniauth_callbacks"
   }
@@ -14,6 +16,10 @@ Rails.application.routes.draw do
     get "attendances/users/:id", to: "attendances#details", as: :attendance_details
   end
 
+  resources :chatrooms do
+    resources :messages, only: [:create]
+  end
+  
   resources :events do
     member do
       post :check_in
