@@ -1,0 +1,27 @@
+<%= form_with(model: @chatroom) do |form| %>
+  <% if @chatroom.errors.any? %>
+    <div class="alert alert-danger">
+      <ul>
+        <% @chatroom.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= form.label :chatroom_name, "Chatroom Name" %>
+    <%= form.text_field :chatroom_name, class: "form-control" %>
+  </div>
+
+  <div class="mb-3">
+    <%= form.label :role_ids, "Allowed Roles" %><br>
+    <%= form.collection_check_boxes :role_ids, @roles, :id, :role_name do |b| %>
+      <div>
+        <%= b.check_box %> <%= b.label %>
+      </div>
+    <% end %>
+  </div>
+
+  <%= form.submit "Save", class: "btn btn-primary" %>
+<% end %>
