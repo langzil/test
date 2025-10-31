@@ -1,0 +1,249 @@
+/* Dark Mode Toggle Button */
+.dark-mode-toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 10px 20px;
+  background-color: #1a73e8;
+  color: white;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 1000;
+  transition: background-color 0.3s;
+}
+
+.dark-mode-toggle:hover {
+  background-color: #155ab6;
+}
+
+#toggle-icon {
+  font-size: 1.2rem;
+}
+
+/* Profile Page Styles */
+.profile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.profile-info {
+  background-color: #f9f9f9;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.profile-info img {
+  border-radius: 50%;
+  margin-bottom: 15px;
+}
+
+.events-attended-list {
+  list-style: none;
+  padding: 0;
+}
+
+.event-item {
+  background-color: #f9f9f9;
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 5px;
+  border-left: 4px solid #1a73e8;
+}
+
+/* ========================================== */
+/* DARK MODE STYLES */
+/* ========================================== */
+
+/* Global Dark Mode */
+.dark-mode {
+  background-color: #1a1a1a;
+  color: #e0e0e0;
+}
+
+.dark-mode body {
+  background-color: #1a1a1a;
+  color: #e0e0e0;
+}
+
+/* Main Content */
+.dark-mode .main-content {
+  background-color: #1a1a1a;
+  color: #e0e0e0;
+}
+
+/* Sidebar */
+.dark-mode .sidebar {
+  background-color: #2d2d2d;
+  color: #e0e0e0;
+  border-right: 1px solid #444;
+}
+
+.dark-mode .sidebar-header {
+  background-color: #252525;
+  border-bottom: 1px solid #444;
+}
+
+.dark-mode .sidebar-header h2 {
+  color: #e0e0e0;
+}
+
+.dark-mode .nav-link {
+  color: #64b5f6;
+}
+
+.dark-mode .nav-link:hover {
+  background-color: #3a3a3a;
+}
+
+.dark-mode .nav-link.active {
+  background-color: #1976d2;
+}
+
+.dark-mode .sidebar-footer {
+  background-color: #252525;
+  border-top: 1px solid #444;
+}
+
+.dark-mode .sidebar-footer .nav-link {
+  color: #ef5350;
+}
+
+.dark-mode .sidebar-footer .nav-link:hover {
+  background-color: #3a3a3a;
+}
+
+/* Tables */
+.dark-mode .events-table {
+  background-color: #2d2d2d;
+  color: #e0e0e0;
+}
+
+.dark-mode .events-table th {
+  background-color: #3a3a3a;
+  color: #e0e0e0;
+  border: 1px solid #555;
+}
+
+.dark-mode .events-table td {
+  border: 1px solid #555;
+  background-color: #2d2d2d;
+}
+
+.dark-mode .events-table tr:nth-child(even) td {
+  background-color: #252525;
+}
+
+.dark-mode .events-table tr:hover td {
+  background-color: #3a3a3a;
+}
+
+/* Headings */
+.dark-mode .page-title {
+  color: #64b5f6;
+}
+
+.dark-mode .current-events-heading {
+  color: #64b5f6;
+}
+
+.dark-mode .past-events-heading {
+  color: #9e9e9e;
+}
+
+.dark-mode h1,
+.dark-mode h2,
+.dark-mode h3 {
+  color: #e0e0e0;
+}
+
+/* Links */
+.dark-mode .action-link {
+  color: #64b5f6;
+}
+
+.dark-mode .action-link.delete {
+  color: #ef5350;
+}
+
+/* Buttons */
+.dark-mode .new-event-button {
+  background-color: #1976d2;
+}
+
+.dark-mode .new-event-button:hover {
+  background-color: #1565c0;
+}
+
+.dark-mode .check-in-button {
+  background-color: #43a047;
+}
+
+.dark-mode .check-in-button:hover {
+  background-color: #388e3c;
+}
+
+.dark-mode .checked-in-badge {
+  color: #66bb6a;
+}
+
+/* Profile Page */
+.dark-mode .profile-info {
+  background-color: #2d2d2d;
+  border: 1px solid #444;
+}
+
+.dark-mode .event-item {
+  background-color: #2d2d2d;
+  border-left: 4px solid #1976d2;
+}
+
+.dark-mode hr {
+  border-color: #444;
+}
+
+/* Forms and Inputs */
+.dark-mode input,
+.dark-mode textarea,
+.dark-mode select {
+  background-color: #2d2d2d;
+  color: #e0e0e0;
+  border: 1px solid #555;
+}
+
+.dark-mode input:focus,
+.dark-mode textarea:focus,
+.dark-mode select:focus {
+  border-color: #64b5f6;
+  outline: none;
+}
+
+/* Flash Messages */
+.dark-mode .flash__alert {
+  color: #ef5350;
+}
+
+.dark-mode .flash__notice {
+  color: #64b5f6;
+}
+
+.dark-mode .flash__success {
+  color: #66bb6a;
+}
+
+/* Dark Mode Toggle in Dark Mode */
+.dark-mode .dark-mode-toggle {
+  background-color: #ffa726;
+  color: #1a1a1a;
+}
+
+.dark-mode .dark-mode-toggle:hover {
+  background-color: #fb8c00;
+}
