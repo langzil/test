@@ -14,7 +14,7 @@ class Message < ApplicationRecord
     user.full_name
   end
 
-  # after_create_commit -> { broadcast_append_to chatroom }
+  after_create_commit -> { broadcast_append_to chatroom }
 
   private
 
