@@ -14,10 +14,9 @@ class Message < ApplicationRecord
     user.full_name
   end
 
-  # Change this line:
-  after_create_commit -> { 
-    broadcast_append_to "chatroom_#{chatroom.id}_messages", target: "messages", partial: "messages/message", locals: { message: self }
-  }
+  # after_create_commit -> { 
+  #   broadcast_append_to "chatroom_#{chatroom.id}_messages", target: "messages", partial: "messages/message", locals: { message: self }
+  # }
 
   private
 
