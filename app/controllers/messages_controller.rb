@@ -2,13 +2,19 @@ class MessagesController < ApplicationController
   before_action :set_chatroom
 
   def create
-    @message = @chatroom.messages.new(message_params)
+    @message = @chatroom.messages.build(message_params)
     @message.user = current_user
 
     if @message.save
-      head :ok  # No view, Turbo Stream handled by broadcast
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_to chatroom_path(@chatroom) }
+      end
     else
-      redirect_to @chatroom, alert: "Message failed to send."
+      respond_to do |format|
+        format.html { redirect_to chatroom_path(@chatroom), alert: "Message failed to send." }
+        format.turbo_stream { render turbo_stream: turbo_stream.replace("error", partial: "shared/error", locals: { errors: @message.errors.full_messages }) }
+      end
     end
   end
 
