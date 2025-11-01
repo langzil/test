@@ -14,7 +14,9 @@ class Message < ApplicationRecord
     user.full_name
   end
 
-  after_create_commit -> { broadcast_append_to chatroom }
+  after_create_commit -> {
+    broadcast_append_to [ chatroom, :messages ], target: "#{ActionView::RecordIdentifier.dom_id(chatroom, :messages)}", partial: "messages/message", locals: { message: self }
+  }
 
   private
 

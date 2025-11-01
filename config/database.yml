@@ -105,4 +105,5 @@ production:
   cable:
     <<: *primary_production
     database: freedom_app_production_cable
+    url: <%= ENV['DATABASE_URL'] %>
     migrations_paths: db/cable_migrate

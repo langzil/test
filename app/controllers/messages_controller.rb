@@ -6,14 +6,15 @@ class MessagesController < ApplicationController
     @message.user = current_user
 
     if @message.save
-      @messages = @chatroom.messages.order(created_at: :asc)
       respond_to do |format|
         format.turbo_stream
-        format.html { redirect_to @chatroom }
+        format.html { redirect_to chatroom_path(@chatroom) }
       end
     else
-      @messages = @chatroom.messages.order(created_at: :asc)
-      render "chatrooms/show", status: :unprocessable_entity
+      respond_to do |format|
+        format.html { redirect_to chatroom_path(@chatroom), alert: "Message failed to send." }
+        format.turbo_stream { render turbo_stream: turbo_stream.replace("error", partial: "shared/error", locals: { errors: @message.errors.full_messages }) }
+      end
     end
   end
 
