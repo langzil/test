@@ -2,18 +2,13 @@ class MessagesController < ApplicationController
   before_action :set_chatroom
 
   def create
-    @message = @chatroom.messages.build(message_params)
+    @message = @chatroom.messages.new(message_params)
     @message.user = current_user
 
     if @message.save
-      @messages = @chatroom.messages.order(created_at: :asc)
-      respond_to do |format|
-        format.turbo_stream
-        format.html { redirect_to @chatroom }
-      end
+      head :ok  # No view, Turbo Stream handled by broadcast
     else
-      @messages = @chatroom.messages.order(created_at: :asc)
-      render "chatrooms/show", status: :unprocessable_entity
+      redirect_to @chatroom, alert: "Message failed to send."
     end
   end
 
