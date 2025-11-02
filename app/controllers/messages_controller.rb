@@ -7,7 +7,14 @@ class MessagesController < ApplicationController
 
     if @message.save
       respond_to do |format|
-        format.turbo_stream
+        format.turbo_stream do
+          # Only reset the form - ActionCable broadcast handles appending the message
+          render turbo_stream: turbo_stream.update(
+            "new_message_form",
+            partial: "messages/form",
+            locals: { chatroom: @chatroom, message: Message.new }
+          )
+        end
         format.html { redirect_to chatroom_path(@chatroom) }
       end
     else
