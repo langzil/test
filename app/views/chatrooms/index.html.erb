@@ -1,8 +1,136 @@
-<h1>Chatrooms</h1>
-<%= link_to "New Chatroom", new_chatroom_path, class: "btn btn-primary" %>
+<style>
+  .chatrooms-container {
+    padding: 2rem;
+    max-width: 800px;
+  }
 
-<ul>
-  <% @chatrooms.each do |chatroom| %>
-    <li><%= link_to chatroom.chatroom_name, chatroom_path(chatroom) %></li>
+  .chatrooms-header {
+    margin-bottom: 2rem;
+  }
+
+  .chatrooms-header h1 {
+    font-size: 2rem;
+    font-weight: bold;
+    margin: 0;
+  }
+
+  .chatrooms-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .chatroom-item {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+    transition: all 0.2s;
+  }
+
+  .dark-mode .chatroom-item {
+    background: #1f2937;
+    border-color: #374151;
+  }
+
+  .chatroom-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  }
+
+  .chatroom-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .chatroom-icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+  }
+
+  .chatroom-info {
+    flex: 1;
+  }
+
+  .chatroom-name {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0 0 0.25rem 0;
+  }
+
+  .chatroom-description {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin: 0;
+  }
+
+  .dark-mode .chatroom-description {
+    color: #9ca3af;
+  }
+
+  .chatroom-arrow {
+    font-size: 1.5rem;
+    color: #9ca3af;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: #6b7280;
+  }
+
+  .dark-mode .empty-state {
+    color: #9ca3af;
+  }
+</style>
+
+<div class="chatrooms-container">
+  <div class="chatrooms-header">
+    <h1>Chatrooms</h1>
+  </div>
+
+  <% if @chatrooms.any? %>
+    <ul class="chatrooms-list">
+      <% @chatrooms.each do |chatroom| %>
+        <li class="chatroom-item">
+          <%= link_to chatroom_path(chatroom), class: "chatroom-link" do %>
+            <div class="chatroom-icon">
+              <% if chatroom.chatroom_name == "general" %>
+                💬
+              <% elsif chatroom.chatroom_name == "announcements" %>
+                📢
+              <% elsif chatroom.chatroom_name == "alumni" %>
+                🎓
+              <% else %>
+                💭
+              <% end %>
+            </div>
+            
+            <div class="chatroom-info">
+              <h2 class="chatroom-name"><%= chatroom.display_name %></h2>
+              <p class="chatroom-description">
+                <% if chatroom.chatroom_name == "general" %>
+                  Open discussion for all members
+                <% elsif chatroom.chatroom_name == "announcements" %>
+                  Official announcements from administrators
+                <% elsif chatroom.chatroom_name == "alumni" %>
+                  Alumni and administrator discussions
+                <% end %>
+              </p>
+            </div>
+            
+            <div class="chatroom-arrow">→</div>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="empty-state">
+      <p>No chatrooms available</p>
+    </div>
   <% end %>
-</ul>
+</div>
