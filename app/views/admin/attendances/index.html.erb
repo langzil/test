@@ -6,34 +6,189 @@
   }
 
   .leader-wrap { max-width: 900px; margin: 24px auto; padding: 0 16px; }
-  .leader-title { text-align: center; margin-bottom: 12px; font-size: 28px; font-weight: 600; }
-  .leader-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #ccc; }
+  .leader-title { 
+    text-align: center; 
+    margin-bottom: 24px; 
+    font-size: 32px; 
+    font-weight: 600; 
+  }
+  
+  /* Search bar styles */
+  .search-container { 
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: center;
+  }
+  .search-input {
+    width: 100%;
+    max-width: 500px;
+    padding: 12px 16px;
+    font-size: 16px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+  }
+  .search-input:focus {
+    outline: none;
+    border-color: #0b5fff;
+    box-shadow: 0 0 0 3px rgba(11, 95, 255, 0.1);
+  }
+  
+  .leader-table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    background: #fff; 
+    border: 1px solid #ccc;
+    table-layout: fixed;
+    border-radius: 8px;
+    overflow: hidden;
+  }
   .leader-table thead th { text-align: left; padding: 10px 14px; font-weight: 600; color: #333; background: #f6f6f6; }
   .leader-table tbody td, .leader-table tbody th { padding: 12px 14px; border-top: 1px solid #e5e5e5; vertical-align: middle; }
-  .leader-rank { width: 48px; font-weight: 700; font-size: 18px; }
+  .leader-rank { font-weight: 700; font-size: 18px; }
   .leader-name { font-weight: 600; }
   .leader-points { white-space: nowrap; color: #111; }
-  .leader-action { text-align: right; }
+  .leader-action { text-align: left; }
   .btn { display: inline-block; padding: 8px 14px; border: 1px solid #444; border-radius: 10px; text-decoration: none; color: #111; }
   .btn:hover { box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
   .btn:focus { outline: 3px solid #0b5fff; outline-offset: 2px; }
-  .highlight { background: #e8f9e8; } /* ensure text stays dark for contrast */
+  .highlight { background: #e8f9e8; }
+  /* Make the Name column align with its header */
+  .leader-table tbody th.leader-name {
+    text-align: left !important;
+    padding-left: 14px;
+  }
+  .no-results {
+    padding: 20px;
+    text-align: center;
+    color: #666;
+  }
+  
+  /* Pagination styles */
+  .pagination-container {
+    margin-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  
+  .pagination-info {
+    color: #666;
+    font-size: 14px;
+  }
+  
+  .pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .pagination-btn {
+    padding: 8px 14px;
+    border: 1px solid #444;
+    border-radius: 8px;
+    background: #fff;
+    color: #111;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+  }
+  
+  .pagination-btn:hover:not(:disabled) {
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  }
+  
+  .pagination-btn:focus {
+    outline: 2px solid #0b5fff;
+    outline-offset: 2px;
+  }
+  
+  .pagination-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  
+  .page-numbers {
+    display: flex;
+    gap: 4px;
+  }
+  
+  .page-num-btn {
+    min-width: 36px;
+    height: 36px;
+    padding: 6px 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fff;
+    color: #111;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+  }
+  
+  .page-num-btn:hover {
+    background: #f6f6f6;
+  }
+  
+  .page-num-btn.active {
+    background: #0b5fff;
+    color: #fff;
+    border-color: #0b5fff;
+  }
+  
+  .page-num-btn:focus {
+    outline: 2px solid #0b5fff;
+    outline-offset: 2px;
+  }
+  
+  .rows-per-page {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .rows-per-page label {
+    font-size: 14px;
+    color: #666;
+  }
+  
+  .rows-per-page select {
+    padding: 6px 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    background: #fff;
+  }
+  
+  .rows-per-page select:focus {
+    outline: 2px solid #0b5fff;
+    outline-offset: 2px;
+    border-color: #0b5fff;
+  }
 </style>
 
 <div class="leader-wrap">
   <h1 class="leader-title">Points Leaderboard</h1>
 
+  <!-- Search bar -->
+  <div class="search-container">
+    <input 
+      type="text" 
+      id="searchInput" 
+      class="search-input" 
+      placeholder="Search by name or email..."
+      aria-label="Search members by name or email"
+    />
+  </div>
+
   <table class="leader-table">
     <caption class="sr-only">
       Points leaderboard ranked by total points, highest to lowest
     </caption>
-
-    <colgroup>
-      <col style="width: 48px;">
-      <col>
-      <col style="width: 140px;">
-      <col style="width: 160px;">
-    </colgroup>
 
     <thead>
       <tr>
@@ -44,9 +199,12 @@
       </tr>
     </thead>
 
-    <tbody>
+    <tbody id="leaderboardBody">
       <% @leaderboard.each_with_index do |u, idx| %>
-        <tr class="<%= idx.zero? ? 'highlight' : '' %>">
+        <tr class="<%= 'highlight' if current_user&.id == u.id %>" 
+            data-name="<%= ([u.first_name, u.last_name].reject(&:blank?).join(' ').presence || u.email).downcase %>" 
+            data-email="<%= u.email.downcase %>"
+            data-rank="<%= idx + 1 %>">
           <td class="leader-rank"><%= idx + 1 %></td>
 
           <!-- Make the name the row header for better navigation -->
@@ -68,4 +226,176 @@
       <% end %>
     </tbody>
   </table>
+
+  <div id="noResults" class="no-results" style="display: none;">
+    No members found matching your search.
+  </div>
+
+  <!-- Pagination controls -->
+  <div id="paginationContainer" class="pagination-container" style="display: none;">
+    <div class="pagination-info">
+      Showing <span id="showingStart">1</span>-<span id="showingEnd">25</span> of <span id="totalRows">0</span> members
+    </div>
+    
+    <div class="pagination-controls">
+      <button id="prevBtn" class="pagination-btn" aria-label="Previous page">← Previous</button>
+      <div class="page-numbers" id="pageNumbers"></div>
+      <button id="nextBtn" class="pagination-btn" aria-label="Next page">Next →</button>
+    </div>
+    
+    <div class="rows-per-page">
+      <label for="rowsPerPage">Rows per page:</label>
+      <select id="rowsPerPage">
+        <option value="10">10</option>
+        <option value="25" selected>25</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+      </select>
+    </div>
+  </div>
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const tbody = document.getElementById('leaderboardBody');
+    const noResults = document.getElementById('noResults');
+    const allRows = Array.from(tbody.getElementsByTagName('tr'));
+    
+    // Pagination elements
+    const paginationContainer = document.getElementById('paginationContainer');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const pageNumbers = document.getElementById('pageNumbers');
+    const rowsPerPageSelect = document.getElementById('rowsPerPage');
+    const showingStart = document.getElementById('showingStart');
+    const showingEnd = document.getElementById('showingEnd');
+    const totalRowsSpan = document.getElementById('totalRows');
+    
+    let currentPage = 1;
+    let rowsPerPage = 25;
+    let filteredRows = [...allRows];
+    
+    function updatePagination() {
+      const totalRows = filteredRows.length;
+      const totalPages = Math.ceil(totalRows / rowsPerPage);
+      
+      // Show/hide pagination based on total rows
+      if (totalRows > 25) {
+        paginationContainer.style.display = 'flex';
+      } else {
+        paginationContainer.style.display = 'none';
+      }
+      
+      // Update info text
+      const start = totalRows === 0 ? 0 : (currentPage - 1) * rowsPerPage + 1;
+      const end = Math.min(currentPage * rowsPerPage, totalRows);
+      showingStart.textContent = start;
+      showingEnd.textContent = end;
+      totalRowsSpan.textContent = totalRows;
+      
+      // Update button states
+      prevBtn.disabled = currentPage === 1;
+      nextBtn.disabled = currentPage === totalPages || totalRows === 0;
+      
+      // Generate page numbers
+      pageNumbers.innerHTML = '';
+      const maxPageButtons = 5;
+      let startPage = Math.max(1, currentPage - Math.floor(maxPageButtons / 2));
+      let endPage = Math.min(totalPages, startPage + maxPageButtons - 1);
+      
+      if (endPage - startPage < maxPageButtons - 1) {
+        startPage = Math.max(1, endPage - maxPageButtons + 1);
+      }
+      
+      for (let i = startPage; i <= endPage; i++) {
+        const btn = document.createElement('button');
+        btn.textContent = i;
+        btn.className = 'page-num-btn' + (i === currentPage ? ' active' : '');
+        btn.setAttribute('aria-label', `Page ${i}`);
+        btn.addEventListener('click', () => goToPage(i));
+        pageNumbers.appendChild(btn);
+      }
+      
+      // Show/hide all rows first
+      allRows.forEach(row => row.style.display = 'none');
+      
+      // Show only current page rows
+      const startIndex = (currentPage - 1) * rowsPerPage;
+      const endIndex = startIndex + rowsPerPage;
+      filteredRows.slice(startIndex, endIndex).forEach(row => {
+        row.style.display = '';
+      });
+      
+      // Update rank numbers for displayed rows
+      filteredRows.forEach((row, index) => {
+        const rankCell = row.querySelector('.leader-rank');
+        if (rankCell) {
+          rankCell.textContent = index + 1;
+        }
+      });
+    }
+    
+    function goToPage(page) {
+      currentPage = page;
+      updatePagination();
+    }
+    
+    function filterRows(searchTerm) {
+      searchTerm = searchTerm.toLowerCase().trim();
+      
+      if (searchTerm === '') {
+        filteredRows = [...allRows];
+      } else {
+        filteredRows = allRows.filter(row => {
+          const name = row.getAttribute('data-name') || '';
+          const email = row.getAttribute('data-email') || '';
+          return name.includes(searchTerm) || email.includes(searchTerm);
+        });
+      }
+      
+      // Reset to page 1 when filtering
+      currentPage = 1;
+      
+      // Show no results message if needed
+      if (filteredRows.length === 0 && searchTerm !== '') {
+        noResults.style.display = 'block';
+        paginationContainer.style.display = 'none';
+      } else {
+        noResults.style.display = 'none';
+      }
+      
+      updatePagination();
+    }
+    
+    // Search input handler
+    searchInput.addEventListener('input', function() {
+      filterRows(this.value);
+    });
+    
+    // Rows per page change handler
+    rowsPerPageSelect.addEventListener('change', function() {
+      rowsPerPage = parseInt(this.value);
+      currentPage = 1;
+      updatePagination();
+    });
+    
+    // Previous/Next button handlers
+    prevBtn.addEventListener('click', () => {
+      if (currentPage > 1) {
+        goToPage(currentPage - 1);
+      }
+    });
+    
+    nextBtn.addEventListener('click', () => {
+      const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+      if (currentPage < totalPages) {
+        goToPage(currentPage + 1);
+      }
+    });
+    
+    // Initial pagination setup
+    filteredRows = [...allRows];
+    updatePagination();
+  });
+</script>
