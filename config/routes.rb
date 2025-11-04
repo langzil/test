@@ -16,7 +16,8 @@ Rails.application.routes.draw do
     get "attendances/users/:id", to: "attendances#details", as: :attendance_details
   end
 
-  resources :chatrooms do
+  # Only index and show for chatrooms - no create, edit, update, or destroy
+  resources :chatrooms, only: [:index, :show] do
     resources :messages, only: [:create]
   end
   
