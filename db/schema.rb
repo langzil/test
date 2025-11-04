@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_21_013902) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_31_004626) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -49,6 +49,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_21_013902) do
     t.string "chatroom_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["id"], name: "index_chatrooms_on_id", unique: true
   end
 
   create_table "direct_chatroom_memberships", force: :cascade do |t|
@@ -82,6 +83,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_21_013902) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["chatroom_id"], name: "index_messages_on_chatroom_id"
+    t.index ["id"], name: "index_messages_on_id", unique: true
     t.index ["user_id"], name: "index_messages_on_user_id"
   end
 

@@ -53,7 +53,8 @@ core_users = [
   { email: "jane.doe@tamu.edu",  first_name: "Jane",   last_name: "Doe",     role_name: "Member" },
   { email: "john.smith@tamu.edu", first_name: "John",   last_name: "Smith",   role_name: "Member" },
   { email: "maria.garcia@tamu.edu", first_name: "Maria", last_name: "Garcia", role_name: "Officer" },
-  { email: "zack.wilson@tamu.edu", first_name: "Zack",  last_name: "Wilson",  role_name: "Admin" }
+  { email: "zack.wilson@tamu.edu", first_name: "Zack",  last_name: "Wilson",  role_name: "Admin" }, # you can switch to Member to test non-admin
+  { email: "zian.liang@tamu.edu", first_name: "Zian",  last_name: "Liang",  role_name: "Admin" }
 ]
 
 # Incoming "role management test users" (OAuth-friendly)

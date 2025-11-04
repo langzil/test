@@ -7,7 +7,8 @@
     <%= csp_meta_tag %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "events",  "data-turbo-track": "reload" %>
-    <%= stylesheet_link_tag "navbar",  "data-turbo-track": "reload" %>  
+    <%= stylesheet_link_tag "navbar",  "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "dark_mode", "data-turbo-track": "reload" %>
     
     <%= javascript_importmap_tags %>
 
@@ -17,6 +18,15 @@
       .flash__notice { color: blue; }
       .flash__success { color: green; }
     </style>
+
+    <script>
+      (function() {
+        const darkMode = localStorage.getItem('darkMode');
+        if (darkMode === 'enabled') {
+          document.documentElement.classList.add('dark-mode');
+        }
+      })();
+    </script>
   </head>
 
   <body>
@@ -36,7 +46,7 @@
           </li>
           
           <li class="nav-item">
-            <%= link_to "#", class: "nav-link" do %>
+            <%= link_to chatrooms_path, class: "nav-link" do %>
               <span class="nav-icon">💬</span>
               <span class="nav-text">Chatrooms</span>
             <% end %>
@@ -88,4 +98,39 @@
       </main>
     </div>
   </body>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const darkModeToggle = document.getElementById('dark-mode-toggle');
+      const toggleIcon = document.getElementById('toggle-icon');
+      const toggleText = document.getElementById('toggle-text');
+      const darkMode = localStorage.getItem('darkMode');
+
+      // Set initial state based on saved preference
+      if (darkMode === 'enabled') {
+        document.documentElement.classList.add('dark-mode');
+        if (toggleIcon) toggleIcon.textContent = '☀️';
+        if (toggleText) toggleText.textContent = 'Light Mode';
+      }
+
+      // Toggle dark mode
+      if (darkModeToggle) {
+        darkModeToggle.addEventListener('click', function() {
+          document.documentElement.classList.toggle('dark-mode');
+          
+          let darkModeEnabled = document.documentElement.classList.contains('dark-mode');
+          
+          if (darkModeEnabled) {
+            localStorage.setItem('darkMode', 'enabled');
+            if (toggleIcon) toggleIcon.textContent = '☀️';
+            if (toggleText) toggleText.textContent = 'Light Mode';
+          } else {
+            localStorage.setItem('darkMode', 'disabled');
+            if (toggleIcon) toggleIcon.textContent = '🌙';
+            if (toggleText) toggleText.textContent = 'Dark Mode';
+          }
+        });
+      }
+    });
+  </script>
 </html>

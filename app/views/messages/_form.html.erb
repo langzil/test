@@ -1,0 +1,8 @@
+<%= form_with(model: [chatroom, message], 
+              data: { turbo_stream: true },
+              html: { class: "message-form" }) do |form| %>
+  <%= form.text_field :message_context, 
+      placeholder: "Type your message...", 
+      autofocus: true %>
+  <%= form.submit "Send" %>
+<% end %>

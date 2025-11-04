@@ -89,6 +89,8 @@ gem "seed_dump"
 
 gem "tailwindcss-rails"
 
+# For Actioncable and caching in production
+gem "redis", "~> 5.0"
 
 # hosting on Heroku
 gem "cssbundling-rails"

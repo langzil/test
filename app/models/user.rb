@@ -5,6 +5,8 @@ class User < ApplicationRecord
   has_many :attendances
   has_many :events, through: :attendances
   has_many :messages
+  has_many :chatroom_memberships
+  has_many :chatrooms, through: :chatroom_memberships
 
   validates :email, presence: true, uniqueness: true
   validates :first_name, presence: true

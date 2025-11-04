@@ -1,0 +1,167 @@
+<style>
+  .chatroom-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 40px); /* Adjust based on your main content padding */
+    position: relative;
+  }
+
+  .chatroom-header {
+    position: sticky;
+    top: 0;
+    background: white;
+    border-bottom: 2px solid #e5e7eb;
+    padding: 1rem;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .dark-mode .chatroom-header {
+    background: #1f2937;
+    border-bottom-color: #374151;
+  }
+
+  .chatroom-header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .chatroom-header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+
+  .back-button {
+    background: #3b82f6;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: background 0.2s;
+  }
+
+  .back-button:hover {
+    background: #2563eb;
+  }
+
+  .delete-button {
+    background: #ef4444;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    border: none;
+    cursor: pointer;
+    font-size: 0.875rem;
+    transition: background 0.2s;
+  }
+
+  .delete-button:hover {
+    background: #dc2626;
+  }
+
+  .messages-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    background: #f9fafb;
+  }
+
+  .dark-mode .messages-container {
+    background: #111827;
+  }
+
+  .message-form-container {
+    position: sticky;
+    bottom: 0;
+    background: white;
+    border-top: 2px solid #e5e7eb;
+    padding: 1rem;
+    z-index: 10;
+  }
+
+  .dark-mode .message-form-container {
+    background: #1f2937;
+    border-top-color: #374151;
+  }
+
+  .message-form {
+    display: flex;
+    gap: 0.5rem;
+    max-width: 100%;
+  }
+
+  .message-form input[type="text"] {
+    flex: 1;
+    padding: 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.375rem;
+    font-size: 1rem;
+  }
+
+  .dark-mode .message-form input[type="text"] {
+    background: #374151;
+    border-color: #4b5563;
+    color: white;
+  }
+
+  .message-form input[type="submit"] {
+    background: #3b82f6;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.2s;
+  }
+
+  .message-form input[type="submit"]:hover {
+    background: #2563eb;
+  }
+</style>
+
+<div class="chatroom-container">
+  <!-- Fixed Header -->
+  <div class="chatroom-header">
+    <div class="chatroom-header-left">
+      <%= link_to "← Back to Chatrooms", chatrooms_path, class: "back-button" %>
+      <h1><%= @chatroom.chatroom_name %></h1>
+    </div>
+    
+    <% if current_user&.role&.role_name == "Admin" %>
+      <%= button_to "Delete Chatroom", 
+          chatroom_path(@chatroom), 
+          method: :delete, 
+          data: { turbo_confirm: "Are you sure you want to delete this chatroom? This action cannot be undone." },
+          class: "delete-button" %>
+    <% end %>
+  </div>
+
+  <!-- Scrollable Messages Area -->
+  <%= turbo_stream_from @chatroom, :messages %>
+  
+  <div class="messages-container">
+    <div id="<%= dom_id(@chatroom, :messages) %>">
+      <%= render @messages %>
+    </div>
+  </div>
+
+  <!-- Fixed Message Form -->
+  <div class="message-form-container">
+    <div id="new_message_form">
+      <%= form_with(model: [@chatroom, @message], 
+                    data: { turbo_stream: true },
+                    html: { class: "message-form" }) do |form| %>
+        <%= form.text_field :message_context, 
+            placeholder: "Type your message...", 
+            autofocus: true %>
+        <%= form.submit "Send" %>
+      <% end %>
+    </div>
+  </div>
+</div>

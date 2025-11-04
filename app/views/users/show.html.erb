@@ -1,4 +1,12 @@
-<h1><%= @user.first_name %> <%= @user.last_name %>'s Profile</h1>
+<div class="profile-header">
+  <h1><%= @user.first_name %> <%= @user.last_name %>'s Profile</h1>
+  
+  <!-- Dark Mode Toggle Button -->
+  <button id="dark-mode-toggle" class="dark-mode-toggle">
+    <span id="toggle-icon">🌙</span>
+    <span id="toggle-text">Dark Mode</span>
+  </button>
+</div>
 
 <div class="profile-info">
   <% if @user.avatar_url.present? %>
@@ -16,9 +24,9 @@
 <h2>Events Attended</h2>
 
 <% if @attendances.any? %>
-  <ul>
+  <ul class="events-attended-list">
     <% @attendances.each do |attendance| %>
-      <li>
+      <li class="event-item">
         <strong><%= attendance.event.event_name %></strong>
         <br>
         <%= attendance.event.event_location %>
