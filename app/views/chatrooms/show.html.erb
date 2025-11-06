@@ -69,6 +69,8 @@
     overflow-y: auto;
     padding: 1rem;
     background: #f9fafb;
+    height: calc(100vh - 200px);
+    scroll-behavior: smooth;
   }
 
   .dark-mode .messages-container {
@@ -157,3 +159,26 @@
     </div>
   </div>
 </div>
+
+<script>
+  document.addEventListener('turbo:load', () => {
+    const messagesContainer = document.querySelector('.messages-container');
+    
+    function scrollToBottom() {
+      if (messagesContainer) {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+    }
+    
+    // Scroll on load
+    scrollToBottom();
+    
+    // Watch for new messages
+    const observer = new MutationObserver(scrollToBottom);
+    const messagesDiv = document.querySelector('#<%= dom_id(@chatroom, :messages) %>');
+    
+    if (messagesDiv) {
+      observer.observe(messagesDiv, { childList: true, subtree: true });
+    }
+  });
+</script>
