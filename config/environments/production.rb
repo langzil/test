@@ -89,9 +89,9 @@ Rails.application.configure do
   #
   # Skip DNS rebinding protection for the default health check endpoint.
   # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
-  config.action_cable.url = "wss://staging-freedom.herokuapp.com/cable" #update to staging-freedom when pushing to test
+  config.action_cable.url = "wss://staging-freedom-8b3ca5bd2cff.herokuapp.com/cable" # change this to app domain
   config.action_cable.allowed_request_origins = [
-    "https://staging-freedom.herokuapp.com",
-    "http://staging-freedom.herokuapp.com"
+    "https://staging-freedom-8b3ca5bd2cff.herokuapp.com",
+    "http://staging-freedom-8b3ca5bd2cff.herokuapp.com"
   ]
 end
