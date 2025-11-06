@@ -44,25 +44,68 @@
     border-radius: 8px;
     overflow: hidden;
   }
-  .leader-table thead th { text-align: left; padding: 10px 14px; font-weight: 600; color: #333; background: #f6f6f6; }
-  .leader-table tbody td, .leader-table tbody th { padding: 12px 14px; border-top: 1px solid #e5e5e5; vertical-align: middle; }
+  .leader-table thead th { 
+    text-align: left; 
+    padding: 10px 14px; 
+    font-weight: 600; 
+    color: #1a1a1a; /* Improved contrast - was #333 */
+    background: #f6f6f6; 
+  }
+  .leader-table tbody td, .leader-table tbody th { 
+    padding: 12px 14px; 
+    border-top: 1px solid #e5e5e5; 
+    vertical-align: middle; 
+  }
   .leader-rank { font-weight: 700; font-size: 18px; }
   .leader-name { font-weight: 600; }
   .leader-points { white-space: nowrap; color: #111; }
   .leader-action { text-align: left; }
-  .btn { display: inline-block; padding: 8px 14px; border: 1px solid #444; border-radius: 10px; text-decoration: none; color: #111; }
-  .btn:hover { box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
-  .btn:focus { outline: 3px solid #0b5fff; outline-offset: 2px; }
-  .highlight { background: #e8f9e8; }
+  .btn { 
+    display: inline-block; 
+    padding: 8px 14px; 
+    border: 1px solid #444; 
+    border-radius: 10px; 
+    text-decoration: none; 
+    color: #111; 
+    background: #fff;
+    transition: all 0.2s ease;
+  }
+  .btn:hover { 
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15); 
+    background: #f9f9f9;
+  }
+  .btn:focus { 
+    outline: 3px solid #0b5fff; 
+    outline-offset: 2px; 
+  }
+  
+  /* Improved highlight with multiple indicators */
+  .highlight { 
+    background: #e8f9e8;
+    border-left: 4px solid #2e7d32; /* Added border for non-color indicator */
+  }
+  .highlight .leader-rank::after {
+    content: " ★"; /* Visual indicator beyond color */
+    color: #2e7d32;
+    font-size: 14px;
+    margin-left: 4px;
+  }
+  
   /* Make the Name column align with its header */
   .leader-table tbody th.leader-name {
     text-align: left !important;
     padding-left: 14px;
   }
+  
+  .highlight .leader-name {
+    position: relative;
+  }
+  
   .no-results {
     padding: 20px;
     text-align: center;
-    color: #666;
+    color: #595959; /* Improved contrast - was #666 */
+    font-size: 16px;
   }
   
   /* Pagination styles */
@@ -76,7 +119,7 @@
   }
   
   .pagination-info {
-    color: #666;
+    color: #595959; /* Improved contrast - was #666 */
     font-size: 14px;
   }
   
@@ -99,16 +142,18 @@
   
   .pagination-btn:hover:not(:disabled) {
     box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    background: #f9f9f9;
   }
   
   .pagination-btn:focus {
-    outline: 2px solid #0b5fff;
+    outline: 3px solid #0b5fff;
     outline-offset: 2px;
   }
   
   .pagination-btn:disabled {
-    opacity: 0.4;
+    opacity: 0.5; /* Improved from 0.4 for better visibility */
     cursor: not-allowed;
+    color: #6c6c6c; /* Added explicit color for disabled state */
   }
   
   .page-numbers {
@@ -137,11 +182,26 @@
     background: #0b5fff;
     color: #fff;
     border-color: #0b5fff;
+    font-weight: 600;
   }
   
   .page-num-btn:focus {
-    outline: 2px solid #0b5fff;
+    outline: 3px solid #0b5fff;
     outline-offset: 2px;
+  }
+  
+  /* Add current page indicator for screen readers */
+  .page-num-btn.active::before {
+    content: "Current page: ";
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
   
   .rows-per-page {
@@ -152,7 +212,7 @@
   
   .rows-per-page label {
     font-size: 14px;
-    color: #666;
+    color: #595959; /* Improved contrast - was #666 */
   }
   
   .rows-per-page select {
@@ -162,10 +222,11 @@
     font-size: 14px;
     cursor: pointer;
     background: #fff;
+    color: #111;
   }
   
   .rows-per-page select:focus {
-    outline: 2px solid #0b5fff;
+    outline: 3px solid #0b5fff;
     outline-offset: 2px;
     border-color: #0b5fff;
   }
@@ -204,7 +265,8 @@
         <tr class="<%= 'highlight' if current_user&.id == u.id %>" 
             data-name="<%= ([u.first_name, u.last_name].reject(&:blank?).join(' ').presence || u.email).downcase %>" 
             data-email="<%= u.email.downcase %>"
-            data-rank="<%= idx + 1 %>">
+            data-rank="<%= idx + 1 %>"
+            <%= 'aria-label="Your row"'.html_safe if current_user&.id == u.id %>>
           <td class="leader-rank"><%= idx + 1 %></td>
 
           <!-- Make the name the row header for better navigation -->
@@ -239,13 +301,13 @@
     
     <div class="pagination-controls">
       <button id="prevBtn" class="pagination-btn" aria-label="Previous page">← Previous</button>
-      <div class="page-numbers" id="pageNumbers"></div>
+      <div class="page-numbers" id="pageNumbers" role="navigation" aria-label="Pagination"></div>
       <button id="nextBtn" class="pagination-btn" aria-label="Next page">Next →</button>
     </div>
     
     <div class="rows-per-page">
       <label for="rowsPerPage">Rows per page:</label>
-      <select id="rowsPerPage">
+      <select id="rowsPerPage" aria-label="Select number of rows per page">
         <option value="10">10</option>
         <option value="25" selected>25</option>
         <option value="50">50</option>
@@ -298,6 +360,10 @@
       prevBtn.disabled = currentPage === 1;
       nextBtn.disabled = currentPage === totalPages || totalRows === 0;
       
+      // Update ARIA attributes for buttons
+      prevBtn.setAttribute('aria-disabled', currentPage === 1);
+      nextBtn.setAttribute('aria-disabled', currentPage === totalPages || totalRows === 0);
+      
       // Generate page numbers
       pageNumbers.innerHTML = '';
       const maxPageButtons = 5;
@@ -312,7 +378,8 @@
         const btn = document.createElement('button');
         btn.textContent = i;
         btn.className = 'page-num-btn' + (i === currentPage ? ' active' : '');
-        btn.setAttribute('aria-label', `Page ${i}`);
+        btn.setAttribute('aria-label', `${i === currentPage ? 'Current page, ' : ''}Page ${i}`);
+        btn.setAttribute('aria-current', i === currentPage ? 'page' : 'false');
         btn.addEventListener('click', () => goToPage(i));
         pageNumbers.appendChild(btn);
       }
@@ -339,6 +406,15 @@
     function goToPage(page) {
       currentPage = page;
       updatePagination();
+      
+      // Announce page change to screen readers
+      const announcement = document.createElement('div');
+      announcement.setAttribute('role', 'status');
+      announcement.setAttribute('aria-live', 'polite');
+      announcement.className = 'sr-only';
+      announcement.textContent = `Page ${page} loaded`;
+      document.body.appendChild(announcement);
+      setTimeout(() => announcement.remove(), 1000);
     }
     
     function filterRows(searchTerm) {
