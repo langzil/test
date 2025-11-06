@@ -148,13 +148,19 @@
   <!-- Fixed Message Form -->
   <div class="message-form-container">
     <div id="new_message_form">
-      <%= form_with(model: [@chatroom, @message], 
-                    data: { turbo_stream: true },
-                    html: { class: "message-form" }) do |form| %>
-        <%= form.text_field :message_context, 
-            placeholder: "Type your message...", 
-            autofocus: true %>
-        <%= form.submit "Send" %>
+      <% if @chatroom.user_can_post?(current_user) %>
+        <%= form_with(model: [@chatroom, @message], 
+                      data: { turbo_stream: true },
+                      html: { class: "message-form" }) do |form| %>
+          <%= form.text_field :message_context, 
+              placeholder: "Type your message...", 
+              autofocus: true %>
+          <%= form.submit "Send" %>
+        <% end %>
+      <% else %>
+        <div style="padding: 1rem; text-align: center; color: #6b7280; font-style: italic;">
+          Only administrators can post in this chatroom
+        </div>
       <% end %>
     </div>
   </div>
