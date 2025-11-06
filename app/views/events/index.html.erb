@@ -24,8 +24,8 @@
           <td><%= event.event_location %></td>
           <td><%= event.event_info %></td>
           <td><%= event.event_type %></td>
-          <td><%= event.event_start.in_time_zone('Central Time (US & Canada)').strftime('%m-%d-%Y %I:%M %p') %></td>
-          <td><%= event.event_finish.in_time_zone('Central Time (US & Canada)').strftime('%m-%d-%Y %I:%M %p') %></td>
+          <td><%= event.event_start.strftime("%B %d, %Y %l:%M %p") %></td>
+          <td><%= event.event_finish.strftime("%B %d, %Y %l:%M %p") %></td>
           <td><%= event.display_speaker_name %></td>
           <td style = "text-align: center;">
             <%= link_to "Show More", event_path(event), class: "action-link" %> 
@@ -72,8 +72,8 @@
           <td><%= event.event_location %></td>
           <td><%= event.event_info %></td>
           <td><%= event.event_type %></td>
-          <td><%= event.event_start.in_time_zone('Central Time (US & Canada)').strftime('%m-%d-%Y %I:%M %p') %></td>
-          <td><%= event.event_finish.in_time_zone('Central Time (US & Canada)').strftime('%m-%d-%Y %I:%M %p') %></td>
+          <td><%= event.event_start.strftime("%B %d, %Y %l:%M %p") %></td>
+          <td><%= event.event_finish.strftime("%B %d, %Y %l:%M %p") %></td>
           <td><%= event.display_speaker_name %></td>
           <td style = "text-align: center;">
             <%= link_to "Show More", event_path(event), class: "action-link" %>
