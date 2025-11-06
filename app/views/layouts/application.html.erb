@@ -11,8 +11,7 @@
     <%= stylesheet_link_tag "navbar",  "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "dark_mode", "data-turbo-track": "reload" %>
     
-    <%= javascript_importmap_tags %>
-
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
 
     <style>
       .flash__alert { color: red; }
