@@ -130,16 +130,8 @@
   <div class="chatroom-header">
     <div class="chatroom-header-left">
       <%= link_to "← Back to Chatrooms", chatrooms_path, class: "back-button" %>
-      <h1><%= @chatroom.chatroom_name %></h1>
+      <h1><%= @chatroom.display_name %></h1>
     </div>
-    
-    <% if current_user&.role&.role_name == "Admin" %>
-      <%= button_to "Delete Chatroom", 
-          chatroom_path(@chatroom), 
-          method: :delete, 
-          data: { turbo_confirm: "Are you sure you want to delete this chatroom? This action cannot be undone." },
-          class: "delete-button" %>
-    <% end %>
   </div>
 
   <!-- Scrollable Messages Area -->

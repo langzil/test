@@ -3,7 +3,7 @@ puts "Seeding ..."
 
 # ---------- Roles ----------
 # Union of both sets (your roles + incoming roles)
-%w[Admin Officer Member Alumni Visitor].each do |name|
+%w[Admin Member Alumni Visitor].each do |name|
   Role.find_or_create_by!(role_name: name)
 end
 
@@ -260,4 +260,34 @@ all_users.each do |user|
 end
 
 puts "Attendances: #{Attendance.count}"
+
+# ---------- Preset Chatrooms ----------
+puts "Creating preset chatrooms..."
+
+# Get all roles
+admin_role = Role.find_by(role_name: "Admin")
+member_role = Role.find_by(role_name: "Member")
+alumni_role = Role.find_by(role_name: "Alumni")
+visitor_role = Role.find_by(role_name: "Visitor")
+
+# General chatroom - accessible to all roles
+general = Chatroom.find_or_create_by!(chatroom_name: "general")
+[admin_role, member_role, alumni_role, visitor_role].compact.each do |role|
+  ChatroomMembership.find_or_create_by!(chatroom: general, role: role)
+end
+
+# Announcements chatroom - all roles can see, only admins can post
+announcements = Chatroom.find_or_create_by!(chatroom_name: "announcements")
+[admin_role, member_role, alumni_role, visitor_role].compact.each do |role|
+  ChatroomMembership.find_or_create_by!(chatroom: announcements, role: role)
+end
+
+# Alumni chatroom - only alumni and admin can access
+alumni_chat = Chatroom.find_or_create_by!(chatroom_name: "alumni")
+[admin_role, alumni_role].compact.each do |role|
+  ChatroomMembership.find_or_create_by!(chatroom: alumni_chat, role: role)
+end
+
+puts "Chatrooms: #{Chatroom.count}"
+
 puts "Done."
