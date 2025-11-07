@@ -317,12 +317,33 @@
   </div>
 </div>
 
+<!-- Replace ONLY the <script> section at the bottom of your index.html.erb with this -->
+
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
+(function() {
+  'use strict';
+  
+  function initializePagination() {
     const searchInput = document.getElementById('searchInput');
     const tbody = document.getElementById('leaderboardBody');
     const noResults = document.getElementById('noResults');
+    
+    // Verify all elements exist
+    if (!tbody || !searchInput) {
+      console.error('Required elements not found');
+      return;
+    }
+    
     const allRows = Array.from(tbody.getElementsByTagName('tr'));
+    
+    // If no rows found, wait and retry
+    if (allRows.length === 0) {
+      console.warn('No rows found, retrying...');
+      setTimeout(initializePagination, 50);
+      return;
+    }
+    
+    console.log('Initializing pagination with', allRows.length, 'rows');
     
     // Pagination elements
     const paginationContainer = document.getElementById('paginationContainer');
@@ -342,11 +363,13 @@
       const totalRows = filteredRows.length;
       const totalPages = Math.ceil(totalRows / rowsPerPage);
       
-      // Show/hide pagination based on total rows
-      if (totalRows > 25) {
+      // Show pagination if we have more rows than rowsPerPage
+      if (totalRows > rowsPerPage) {
         paginationContainer.style.display = 'flex';
+        console.log('Pagination shown:', totalRows, 'rows,', totalPages, 'pages');
       } else {
         paginationContainer.style.display = 'none';
+        console.log('Pagination hidden:', totalRows, 'rows');
       }
       
       // Update info text
@@ -473,5 +496,21 @@
     // Initial pagination setup
     filteredRows = [...allRows];
     updatePagination();
-  });
+    
+    console.log('Pagination initialized successfully');
+  }
+  
+  // Try multiple initialization strategies
+  if (document.readyState === 'loading') {
+    // DOM is still loading
+    document.addEventListener('DOMContentLoaded', initializePagination);
+  } else {
+    // DOM is already loaded (common in Turbo/Turbolinks)
+    initializePagination();
+  }
+  
+  // Also listen for Turbo/Turbolinks events (Rails default)
+  document.addEventListener('turbo:load', initializePagination);
+  document.addEventListener('turbolinks:load', initializePagination);
+})();
 </script>
