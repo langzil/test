@@ -317,6 +317,9 @@
   </div>
 </div>
 
+<!-- Replace ONLY the <script> section at the bottom of your index.html.erb with this -->
+
+<script>
 (function() {
   'use strict';
   
@@ -360,7 +363,7 @@
       const totalRows = filteredRows.length;
       const totalPages = Math.ceil(totalRows / rowsPerPage);
       
-      // CRITICAL: Show pagination if we have more rows than rowsPerPage
+      // Show pagination if we have more rows than rowsPerPage
       if (totalRows > rowsPerPage) {
         paginationContainer.style.display = 'flex';
         console.log('Pagination shown:', totalRows, 'rows,', totalPages, 'pages');
@@ -510,3 +513,4 @@
   document.addEventListener('turbo:load', initializePagination);
   document.addEventListener('turbolinks:load', initializePagination);
 })();
+</script>
