@@ -76,7 +76,7 @@
             <br>
             <%= attendance.event.event_location %>
             <br>
-            <%= attendance.event.event_start.strftime("%B %d, %Y %I:%M %p") %>
+            <%= attendance.event.event_start.in_time_zone('Central Time (US & Canada)').strftime("%B %d, %Y %I:%M %p") %>
           </li>
         <% end %>
       </ul>

@@ -1,95 +1,209 @@
 <% content_for :title, "Events Page" %>
 
-<h1 class="page-title">Events</h1>
+<div class="events-container">
+  <div class="events-header">
+    <h1 class="events-title">Events</h1>
+  </div>
 
-<h2 class="current-events-heading">Current Events</h2>
-<% if @current_events.any? %>
-  <table class="events-table">
-    <thead>
-      <tr>
-        <th>Event Name</th>
-        <th>Location</th>
-        <th>Info</th>
-        <th>Type</th>
-        <th>Start</th>
-        <th>Finish</th>
-        <th>Speaker</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @current_events.each do |event| %>
-        <tr>
-          <td><%= event.event_name %></td>
-          <td><%= event.event_location %></td>
-          <td><%= event.event_info %></td>
-          <td><%= event.event_type %></td>
-          <td><%= event.event_start.strftime("%B %d, %Y %l:%M %p") %></td>
-          <td><%= event.event_finish.strftime("%B %d, %Y %l:%M %p") %></td>
-          <td><%= event.display_speaker_name %></td>
-          <td style = "text-align: center;">
-            <%= link_to "Show More", event_path(event), class: "action-link" %> 
-            
-            <% if user_signed_in? && event.active? && event.can_check_in?(current_user) %>
-              <% if event.user_checked_in?(current_user) %>
-                <span class="checked-in-badge">✓ Checked In</span>
-              <% else %>
-                <%= button_to "Check In", check_in_event_path(event), method: :post, class: "check-in-button" %>
+  <!-- Current Events Section -->
+  <section class="events-section" aria-labelledby="current-events-heading">
+    <h2 id="current-events-heading" class="section-title">
+      <span class="section-icon" aria-hidden="true">📅</span>
+      Current Events
+    </h2>
+
+    <% if @current_events.any? %>
+      <div class="events-grid">
+        <% @current_events.each do |event| %>
+          <article class="event-card" id="event-<%= event.id %>" tabindex="0">
+            <!-- Event Header -->
+            <div class="event-card-header">
+              <h3 class="event-name"><%= event.event_name %></h3>
+              <span class="event-type-badge" aria-label="Event type: <%= event.event_type %>">
+                <%= event.event_type %>
+              </span>
+            </div>
+
+            <!-- Event Details -->
+            <div class="event-details">
+              <div class="event-detail-item">
+                <span class="detail-icon" aria-hidden="true">📍</span>
+                <div class="detail-content">
+                  <span class="detail-label">Location</span>
+                  <span class="detail-value"><%= event.event_location %></span>
+                </div>
+              </div>
+
+              <div class="event-detail-item">
+                <span class="detail-icon" aria-hidden="true">🕒</span>
+                <div class="detail-content">
+                  <span class="detail-label">Start</span>
+                  <span class="detail-value"><%= event.event_start.in_time_zone('Central Time (US & Canada)').strftime("%B %d, %Y %l:%M %p") %></span>
+                </div>
+              </div>
+
+              <div class="event-detail-item">
+                <span class="detail-icon" aria-hidden="true">🏁</span>
+                <div class="detail-content">
+                  <span class="detail-label">Finish</span>
+                  <span class="detail-value"><%= event.event_finish.in_time_zone('Central Time (US & Canada)').strftime("%B %d, %Y %l:%M %p") %></span>
+                </div>
+              </div>
+
+              <% if event.event_type == "Speaker Event" && event.speaker_name.present? %>
+                <div class="event-detail-item">
+                  <span class="detail-icon" aria-hidden="true">🎤</span>
+                  <div class="detail-content">
+                    <span class="detail-label">Speaker</span>
+                    <span class="detail-value"><%= event.display_speaker_name %></span>
+                  </div>
+                </div>
               <% end %>
-            <% end %>
-            <% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
-              | <%= link_to "Edit", edit_event_path(event), class: "action-link" %> |
-              <%= link_to "Delete", event, method: :delete, data: { confirm: "Are you sure?" }, class: "action-link delete" %>
-            <% end %>
-          </td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-<% else %>
-  <p>No current events at this time.</p>
-<% end %>
 
-<h2 class="past-events-heading">Past Events</h2>
-<% if @past_events.any? %>
-  <table class="events-table">
-    <thead>
-      <tr>
-        <th>Event Name</th>
-        <th>Location</th>
-        <th>Info</th>
-        <th>Type</th>
-        <th>Start</th>
-        <th>Finish</th>
-        <th>Speaker</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @past_events.each do |event| %>
-        <tr>
-          <td><%= event.event_name %></td>
-          <td><%= event.event_location %></td>
-          <td><%= event.event_info %></td>
-          <td><%= event.event_type %></td>
-          <td><%= event.event_start.strftime("%B %d, %Y %l:%M %p") %></td>
-          <td><%= event.event_finish.strftime("%B %d, %Y %l:%M %p") %></td>
-          <td><%= event.display_speaker_name %></td>
-          <td style = "text-align: center;">
-            <%= link_to "Show More", event_path(event), class: "action-link" %>
-            <% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
-              | <%= link_to "Edit", edit_event_path(event), class: "action-link" %> |
-              <%= link_to "Delete", event, method: :delete, data: { confirm: "Are you sure?" }, class: "action-link delete" %>
-            <% end %>
-          </td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-<% else %>
-  <p>No past events.</p>
-<% end %>
+              <div class="event-info-preview">
+                <p><%= truncate(event.event_info, length: 120, separator: ' ') %></p>
+              </div>
+            </div>
 
-<% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
-  <%= link_to "New Event", new_event_path, class: "new-event-button" %>
-<% end %>  
+            <!-- Check-in Button (Prominent and Centered) -->
+            <% if user_signed_in? && event.active? && event.can_check_in?(current_user) %>
+              <div class="event-checkin-section">
+                <% if event.user_checked_in?(current_user) %>
+                  <div class="checked-in-status" role="status" aria-live="polite">
+                    <span class="checkmark-icon" aria-hidden="true">✓</span>
+                    <span>Checked In</span>
+                  </div>
+                <% else %>
+                  <%= button_to "Check In", check_in_event_path(event), method: :post, class: "checkin-button-primary" %>
+                <% end %>
+              </div>
+            <% end %>
+
+            <!-- Event Actions -->
+            <div class="event-actions">
+              <%= link_to event_path(event), class: "action-button action-button-primary" do %>
+                <span aria-hidden="true">📋</span>
+                <span>Show More</span>
+              <% end %>
+
+              <% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
+                <%= link_to edit_event_path(event), class: "action-button action-button-secondary" do %>
+                  <span aria-hidden="true">✏️</span>
+                  <span>Edit</span>
+                <% end %>
+
+                <%= link_to event, method: :delete, data: { confirm: "Are you sure you want to delete #{event.event_name}?" }, class: "action-button action-button-danger" do %>
+                  <span aria-hidden="true">🗑️</span>
+                  <span>Delete</span>
+                <% end %>
+              <% end %>
+            </div>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="no-events-message" role="status">
+        <p>No current events at this time.</p>
+      </div>
+    <% end %>
+  </section>
+
+  <!-- Past Events Section -->
+  <section class="events-section past-events" aria-labelledby="past-events-heading">
+    <h2 id="past-events-heading" class="section-title">
+      <span class="section-icon" aria-hidden="true">📚</span>
+      Past Events
+    </h2>
+
+    <% if @past_events.any? %>
+      <div class="events-grid">
+        <% @past_events.each do |event| %>
+          <article class="event-card event-card-past" id="event-<%= event.id %>" tabindex="0">
+            <!-- Event Header -->
+            <div class="event-card-header">
+              <h3 class="event-name"><%= event.event_name %></h3>
+              <span class="event-type-badge event-type-badge-past" aria-label="Event type: <%= event.event_type %>">
+                <%= event.event_type %>
+              </span>
+            </div>
+
+            <!-- Event Details -->
+            <div class="event-details">
+              <div class="event-detail-item">
+                <span class="detail-icon" aria-hidden="true">📍</span>
+                <div class="detail-content">
+                  <span class="detail-label">Location</span>
+                  <span class="detail-value"><%= event.event_location %></span>
+                </div>
+              </div>
+
+              <div class="event-detail-item">
+                <span class="detail-icon" aria-hidden="true">🕒</span>
+                <div class="detail-content">
+                  <span class="detail-label">Start</span>
+                  <span class="detail-value"><%= event.event_start.in_time_zone('Central Time (US & Canada)').strftime("%B %d, %Y %l:%M %p") %></span>
+                </div>
+              </div>
+
+              <div class="event-detail-item">
+                <span class="detail-icon" aria-hidden="true">🏁</span>
+                <div class="detail-content">
+                  <span class="detail-label">Finish</span>
+                  <span class="detail-value"><%= event.event_finish.in_time_zone('Central Time (US & Canada)').strftime("%B %d, %Y %l:%M %p") %></span>
+                </div>
+              </div>
+
+              <% if event.event_type == "Speaker Event" && event.speaker_name.present? %>
+                <div class="event-detail-item">
+                  <span class="detail-icon" aria-hidden="true">🎤</span>
+                  <div class="detail-content">
+                    <span class="detail-label">Speaker</span>
+                    <span class="detail-value"><%= event.display_speaker_name %></span>
+                  </div>
+                </div>
+              <% end %>
+
+              <div class="event-info-preview">
+                <p><%= truncate(event.event_info, length: 120, separator: ' ') %></p>
+              </div>
+            </div>
+
+            <!-- Event Actions -->
+            <div class="event-actions">
+              <%= link_to event_path(event), class: "action-button action-button-primary" do %>
+                <span aria-hidden="true">📋</span>
+                <span>Show More</span>
+              <% end %>
+
+              <% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
+                <%= link_to edit_event_path(event), class: "action-button action-button-secondary" do %>
+                  <span aria-hidden="true">✏️</span>
+                  <span>Edit</span>
+                <% end %>
+
+                <%= link_to event, method: :delete, data: { confirm: "Are you sure you want to delete #{event.event_name}?" }, class: "action-button action-button-danger" do %>
+                  <span aria-hidden="true">🗑️</span>
+                  <span>Delete</span>
+                <% end %>
+              <% end %>
+            </div>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="no-events-message" role="status">
+        <p>No past events.</p>
+      </div>
+    <% end %>
+  </section>
+
+  <!-- Admin New Event Button -->
+  <% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
+    <div class="new-event-section">
+      <%= link_to new_event_path, class: "new-event-button" do %>
+        <span aria-hidden="true">➕</span>
+        <span>Create New Event</span>
+      <% end %>
+    </div>
+  <% end %>
+</div>
