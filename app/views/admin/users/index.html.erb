@@ -20,7 +20,7 @@
         <tr>
           <td><%= user.full_name %></td>
           <td><%= user.email %></td>
-          <td><%= user.phone_number.presence || "(not set)" %></td>
+          <td><%= user.phone_number.presence || "" %></td>
           <td>
             <span class="role-badge role-<%= user.role.role_name.downcase %>">
               <%= user.role.role_name %>

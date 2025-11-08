@@ -10,16 +10,6 @@ class Admin::UsersController < ApplicationController
     @user = User.find(params[:id])
     old_role = @user.role
 
-    # Handle phone number update
-    if params.key?(:phone_number)
-      if @user.update(phone_number: params[:phone_number])
-        redirect_to admin_users_path, notice: "Successfully updated #{@user.full_name}'s phone number."
-      else
-        redirect_to admin_users_path, alert: "Failed to update phone number."
-      end
-      return
-    end
-
     # Handle role update
     begin
       new_role = Role.find(params[:role_id])
