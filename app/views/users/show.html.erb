@@ -14,7 +14,34 @@
   <% end %>
 
   <p><strong>Email:</strong> <%= @user.email %></p>
-  <p><strong>Phone:</strong> <%= @user.phone_number %></p>
+  
+  <!-- Phone Number with Edit Functionality -->
+  <div id="phone-display">
+    <p>
+      <strong>Phone:</strong> 
+      <span id="phone-value"><%= @user.phone_number.present? ? @user.phone_number : "Not provided" %></span>
+      <button id="edit-phone-btn" class="btn btn-sm btn-secondary">Edit</button>
+    </p>
+  </div>
+  
+  <div id="phone-edit-form" style="display: none;">
+    <%= form_with(url: update_phone_profile_path, method: :patch, local: true) do |f| %>
+      <p>
+        <strong>Phone:</strong>
+        <%= f.telephone_field :phone_number, 
+            value: @user.phone_number, 
+            placeholder: "###-###-####", 
+            pattern: "[0-9]{3}-[0-9]{3}-[0-9]{4}",
+            title: "Phone number must be in format ###-###-####",
+            maxlength: "12",
+            class: "form-control",
+            id: "phone-input" %>
+        <%= f.submit "Save", class: "btn btn-sm btn-primary" %>
+        <button type="button" id="cancel-edit-btn" class="btn btn-sm btn-secondary">Cancel</button>
+      </p>
+    <% end %>
+  </div>
+  
   <p><strong>Role:</strong> <%= @user.role.role_name %></p>
   <p><strong>Total Points:</strong> <%= @user.total_points || 0 %></p>
 </div>
@@ -38,3 +65,35 @@
 <% else %>
   <p>You have not attended any events yet.</p>
 <% end %>
+
+<script>
+  // Toggle between display and edit mode for phone number
+  document.getElementById('edit-phone-btn').addEventListener('click', function() {
+    document.getElementById('phone-display').style.display = 'none';
+    document.getElementById('phone-edit-form').style.display = 'block';
+  });
+  
+  document.getElementById('cancel-edit-btn').addEventListener('click', function() {
+    document.getElementById('phone-display').style.display = 'block';
+    document.getElementById('phone-edit-form').style.display = 'none';
+  });
+  
+  // Auto-format phone number as user types
+  const phoneInput = document.getElementById('phone-input');
+  phoneInput.addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, ''); // Remove all non-digits
+    
+    if (value.length > 10) {
+      value = value.substring(0, 10); // Limit to 10 digits
+    }
+    
+    // Format as ###-###-####
+    if (value.length > 6) {
+      e.target.value = value.substring(0, 3) + '-' + value.substring(3, 6) + '-' + value.substring(6);
+    } else if (value.length > 3) {
+      e.target.value = value.substring(0, 3) + '-' + value.substring(3);
+    } else {
+      e.target.value = value;
+    }
+  });
+</script>

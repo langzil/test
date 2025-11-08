@@ -39,7 +39,8 @@ Rails.application.routes.draw do
   end
   
   get "/profile", to: "users#show", as: :user_profile
-  
+  patch "/profile/update_phone", to: "users#update_phone", as: :update_phone_profile
+
   # Health check
   get "up" => "rails/health#show", as: :rails_health_check
 end

@@ -20,17 +20,7 @@
         <tr>
           <td><%= user.full_name %></td>
           <td><%= user.email %></td>
-          <td>
-            <%= form_with url: admin_user_path(user), method: :patch, local: true, class: "inline-form" do |form| %>
-              <%= form.telephone_field :phone_number,
-                  value: user.phone_number,
-                  placeholder: "(000)-000-0000",
-                  class: "phone-input" %>
-              <%= form.hidden_field :role_id, value: user.role.id %>
-              <%= form.submit "Update",
-                  class: "update-phone-button" %>
-            <% end %>
-          </td>
+          <td><%= user.phone_number.presence || "(not set)" %></td>
           <td>
             <span class="role-badge role-<%= user.role.role_name.downcase %>">
               <%= user.role.role_name %>
