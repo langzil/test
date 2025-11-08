@@ -1,16 +1,146 @@
-<p style="color: green"><%= notice %></p>
+<% content_for :title, "#{@event.event_name}" %>
 
-<%= render @event %>
+<div class="event-show-container">
+  <!-- Success/Notice Messages -->
+  <% if notice.present? %>
+    <div class="flash-message flash-notice" role="alert">
+      <%= notice %>
+    </div>
+  <% end %>
 
-<div>
-  <% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
-    <%= link_to "Edit this event", edit_event_path(@event) %> |
+  <!-- Event Header -->
+  <div class="event-show-header">
+    <h1 class="event-show-title"><%= @event.event_name %></h1>
+    <span class="event-type-badge-large" aria-label="Event type: <%= @event.event_type %>">
+      <%= @event.event_type %>
+    </span>
+  </div>
+
+  <!-- Event Details Cards Grid -->
+  <div class="event-show-grid">
+    <!-- Main Information Card -->
+    <div class="event-show-card event-show-card-main">
+      <h2 class="event-show-card-title">
+        <span class="card-icon" aria-hidden="true">📋</span>
+        Event Information
+      </h2>
+      <div class="event-show-card-content">
+        <div class="event-show-detail">
+          <span class="event-show-label">Description</span>
+          <div class="event-show-value event-description">
+            <%= simple_format(@event.event_info) %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Location Card -->
+    <div class="event-show-card">
+      <h2 class="event-show-card-title">
+        <span class="card-icon" aria-hidden="true">📍</span>
+        Location
+      </h2>
+      <div class="event-show-card-content">
+        <div class="event-show-detail event-show-card-centered">
+          <span class="event-show-value-large"><%= @event.event_location %></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Date & Time Card -->
+    <div class="event-show-card">
+      <h2 class="event-show-card-title">
+        <span class="card-icon" aria-hidden="true">🕒</span>
+        Date & Time
+      </h2>
+      <div class="event-show-card-content">
+        <div class="event-show-detail">
+          <span class="event-show-label">Start</span>
+          <span class="event-show-value"><%= @event.event_start.in_time_zone('Central Time (US & Canada)').strftime("%B %d, %Y") %></span>
+          <span class="event-show-value-time"><%= @event.event_start.in_time_zone('Central Time (US & Canada)').strftime("%l:%M %p") %></span>
+        </div>
+        <div class="event-show-divider"></div>
+        <div class="event-show-detail">
+          <span class="event-show-label">Finish</span>
+          <span class="event-show-value"><%= @event.event_finish.in_time_zone('Central Time (US & Canada)').strftime("%B %d, %Y") %></span>
+          <span class="event-show-value-time"><%= @event.event_finish.in_time_zone('Central Time (US & Canada)').strftime("%l:%M %p") %></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Speaker Card (if applicable) -->
+    <% if @event.event_type == "Speaker Event" && @event.speaker_name.present? %>
+      <div class="event-show-card">
+        <h2 class="event-show-card-title">
+          <span class="card-icon" aria-hidden="true">🎤</span>
+          Speaker
+        </h2>
+        <div class="event-show-card-content event-show-card-centered">
+          <span class="event-show-value-large"><%= @event.speaker_name %></span>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Points Card -->
+    <div class="event-show-card">
+      <h2 class="event-show-card-title">
+        <span class="card-icon" aria-hidden="true">⭐</span>
+        Event Points
+      </h2>
+      <div class="event-show-card-content event-show-card-centered">
+        <span class="event-show-points"><%= @event.event_points %></span>
+        <span class="event-show-points-label">points</span>
+      </div>
+    </div>
+
+    <!-- Visibility Card -->
+    <div class="event-show-card">
+      <h2 class="event-show-card-title">
+        <span class="card-icon" aria-hidden="true">❓</span>
+        Visibility
+      </h2>
+      <div class="event-show-card-content event-show-card-centered">
+        <span class="event-show-value-large">
+          <%= @event.is_public ? "Public" : "Private" %>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Check-in Section (Prominent for Active Events) -->
+  <% if user_signed_in? && @event.active? && @event.can_check_in?(current_user) %>
+    <div class="event-show-checkin-section">
+      <% if @event.user_checked_in?(current_user) %>
+        <div class="event-show-checked-in" role="status" aria-live="polite">
+          <span class="checkmark-icon-large" aria-hidden="true">✓</span>
+          <span class="checked-in-text">You're Checked In!</span>
+        </div>
+      <% else %>
+        <%= button_to check_in_event_path(@event), method: :post, class: "event-show-checkin-button" do %>
+          <span aria-hidden="true">✓</span>
+          <span>Check In to This Event</span>
+        <% end %>
+      <% end %>
+    </div>
   <% end %>
-  <%= link_to "Back to events", events_path %>
-  <% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
-    <%= button_to "Destroy this event",
-                @event,
-                method: :delete,
-                form: { data: { turbo_confirm: "Delete #{@event.event_name}? This cannot be undone." } } %>
-  <% end %>
+
+  <!-- Action Buttons -->
+  <div class="event-show-actions">
+    <%= link_to events_path, class: "event-show-action-button event-show-action-back" do %>
+      <span aria-hidden="true">←</span>
+      <span>Back to Events</span>
+    <% end %>
+
+    <% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
+      <%= link_to edit_event_path(@event), class: "event-show-action-button event-show-action-edit" do %>
+        <span aria-hidden="true">✏️</span>
+        <span>Edit Event</span>
+      <% end %>
+
+      <%= button_to @event, method: :delete, form: { data: { turbo_confirm: "Delete #{@event.event_name}? This cannot be undone." } }, class: "event-show-action-button event-show-action-delete" do %>
+        <span aria-hidden="true">🗑️</span>
+        <span>Delete Event</span>
+      <% end %>
+    <% end %>
+  </div>
 </div>

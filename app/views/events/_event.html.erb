@@ -3,8 +3,8 @@
   <p><strong>Event type:</strong> <%= event.event_type %></p>
   <p><strong>Location:</strong> <%= event.event_location %></p>
   <p><strong>Description:</strong> <%= simple_format(event.event_info) %></p>
-  <p><strong>Start:</strong> <%= event.event_start.strftime("%B %d, %Y %l:%M %p") if event.event_start %></p>
-  <p><strong>Finish:</strong> <%= event.event_finish.strftime("%B %d, %Y %l:%M %p") if event.event_finish %></p>
+  <p><strong>Start:</strong> <%= event.event_start.in_time_zone('Central Time (US & Canada)').strftime("%B %d, %Y %l:%M %p") if event.event_start %></p>
+  <p><strong>Finish:</strong> <%= event.event_finish.in_time_zone('Central Time (US & Canada)').strftime("%B %d, %Y %l:%M %p") if event.event_finish %></p>
   <% if event.event_type == "Speaker Event" && event.speaker_name.present? %>
     <p><strong>Speaker:</strong> <%= event.speaker_name %></p>
   <% end %>

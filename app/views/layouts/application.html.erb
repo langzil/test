@@ -108,7 +108,8 @@
   </body>
 
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    // Function to initialize dark mode toggle
+    function initializeDarkMode() {
       const darkModeToggle = document.getElementById('dark-mode-toggle');
       const toggleIcon = document.getElementById('toggle-icon');
       const toggleText = document.getElementById('toggle-text');
@@ -123,22 +124,38 @@
 
       // Toggle dark mode
       if (darkModeToggle) {
-        darkModeToggle.addEventListener('click', function() {
+        // Remove any existing listeners to prevent duplicates
+        const newToggle = darkModeToggle.cloneNode(true);
+        darkModeToggle.parentNode.replaceChild(newToggle, darkModeToggle);
+        
+        newToggle.addEventListener('click', function() {
           document.documentElement.classList.toggle('dark-mode');
           
           let darkModeEnabled = document.documentElement.classList.contains('dark-mode');
           
+          const icon = document.getElementById('toggle-icon');
+          const text = document.getElementById('toggle-text');
+          
           if (darkModeEnabled) {
             localStorage.setItem('darkMode', 'enabled');
-            if (toggleIcon) toggleIcon.textContent = '☀️';
-            if (toggleText) toggleText.textContent = 'Light Mode';
+            if (icon) icon.textContent = '☀️';
+            if (text) text.textContent = 'Light Mode';
           } else {
             localStorage.setItem('darkMode', 'disabled');
-            if (toggleIcon) toggleIcon.textContent = '🌙';
-            if (toggleText) toggleText.textContent = 'Dark Mode';
+            if (icon) icon.textContent = '🌙';
+            if (text) text.textContent = 'Dark Mode';
           }
         });
       }
-    });
+    }
+
+    // Run on initial page load
+    document.addEventListener('DOMContentLoaded', initializeDarkMode);
+    
+    // Run on Turbo navigation (for Turbo/Turbolinks in Rails 7)
+    document.addEventListener('turbo:load', initializeDarkMode);
+    
+    // Fallback for older Turbolinks
+    document.addEventListener('turbolinks:load', initializeDarkMode);
   </script>
 </html>

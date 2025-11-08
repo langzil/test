@@ -1,8 +1,5 @@
-/* Dark Mode Toggle Button */
 .dark-mode-toggle {
-  position: fixed;
-  top: 20px;
-  right: 20px;
+  top: 10px;
   padding: 10px 20px;
   background-color: #1a73e8;
   color: white;
@@ -13,21 +10,23 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  z-index: 1000;
   transition: background-color 0.3s;
+  margin-right: auto;
 }
 
 .dark-mode-toggle:hover {
   background-color: #155ab6;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode-toggle:focus {
+  outline: 3px solid #1a73e8;
+  outline-offset: 2px;
 }
 
 #toggle-icon {
   font-size: 1.2rem;
 }
-
-/* ========================================== */
-/* MODERN PROFILE PAGE STYLES */
-/* ========================================== */
 
 /* Profile Container */
 .profile-container {
@@ -44,6 +43,7 @@
   margin-bottom: 40px;
   flex-wrap: wrap;
   gap: 20px;
+  padding-right: 200px; /* Add padding to prevent overlap with fixed button */
 }
 
 .profile-title {
@@ -271,10 +271,7 @@ a:focus {
   .profile-header {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .dark-mode-toggle {
-    align-self: flex-end;
+    padding-right: 0; /* Remove padding on mobile */
   }
 
   .profile-cards-grid {
@@ -285,10 +282,6 @@ a:focus {
     font-size: 2.5rem;
   }
 }
-
-/* ========================================== */
-/* DARK MODE STYLES */
-/* ========================================== */
 
 /* Global Dark Mode */
 .dark-mode {
