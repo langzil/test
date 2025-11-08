@@ -1,4 +1,4 @@
-# spec/features/events/create_event_spec.rb
+# spec/features/events/event_spec.rb
 require 'rails_helper'
 
 RSpec.describe 'Viewing all Events', type: :feature do
