@@ -14,16 +14,18 @@ class Message < ApplicationRecord
     user.full_name
   end
 
-  after_create_commit -> {
-    broadcast_append_to [ chatroom, :messages ], target: "#{ActionView::RecordIdentifier.dom_id(chatroom, :messages)}", partial: "messages/message", locals: { message: self }
-  }
-
-  private
-
-  def render_message
-    ApplicationController.renderer.render(
+  after_create_commit do
+    broadcast_append_to(
+      [ chatroom, :messages ],
+      target: dom_id(chatroom, :messages),
       partial: "messages/message",
       locals: { message: self }
     )
+  end
+
+  private
+
+  def dom_id(record, prefix = nil)
+    ActionView::RecordIdentifier.dom_id(record, prefix)
   end
 end

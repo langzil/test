@@ -3,4 +3,8 @@
 
 import { createConsumer } from "@rails/actioncable"
 
-export default createConsumer()
+const wsUrl = window.location.hostname.includes('herokuapp.com') 
+  ? 'wss://staging-freedom-8b3ca5bd2cff.herokuapp.com/cable' // Use your production WebSocket URL here
+  : null
+
+export default createConsumer(wsUrl)

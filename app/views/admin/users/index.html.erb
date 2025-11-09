@@ -1,50 +1,490 @@
 <% content_for :title, "Manage Users" %>
 
-<h1 class="page-title">Manage Users</h1>
+<div class="users-container">
+  <!-- Header -->
+  <div class="users-header">
+    <h1 class="users-title">Manage Users</h1>
+  </div>
 
-<p class="admin-info">As an admin, you can change user roles below. Changes are logged for security.</p>
+  <!-- Toast Notification -->
+  <% if flash[:notice] %>
+    <div id="toastNotification" class="toast-notification toast-success">
+      <div class="toast-icon">✓</div>
+      <div class="toast-content">
+        <p class="toast-message"><%= flash[:notice] %></p>
+      </div>
+      <button type="button" class="toast-close" onclick="closeToast()">×</button>
+    </div>
+  <% end %>
 
-<% if @users.any? %>
-  <table class="events-table">
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Phone Number</th>
-        <th>Current Role</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @users.each do |user| %>
-        <tr>
-          <td><%= user.full_name %></td>
-          <td><%= user.email %></td>
-          <td><%= user.phone_number.presence || "" %></td>
-          <td>
-            <span class="role-badge role-<%= user.role.role_name.downcase %>">
-              <%= user.role.role_name %>
-            </span>
-          </td>
-          <td>
-            <%= form_with url: admin_user_path(user), method: :patch, local: true do |form| %>
-              <%= form.select :role_id,
-                  options_from_collection_for_select(@roles, :id, :role_name, user.role.id),
-                  {},
-                  { class: "role-select" } %>
-              <%= form.submit "Save Role",
-                  class: "save-role-button",
-                  data: { confirm: "Are you sure you want to change #{user.full_name}'s role?" } %>
-            <% end %>
-          </td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-<% else %>
-  <p>No users found in the system.</p>
-<% end %>
+  <!-- Info Banner -->
+  <div class="admin-info-banner">
+    <span class="info-icon" aria-hidden="true">ℹ️</span>
+    <p>As an admin, you can change user roles below. Changes are logged for security.</p>
+  </div>
 
-<div class="admin-footer">
-  <%= link_to "Back to Events", events_path, class: "action-link" %>
+  <!-- Search Bar -->
+  <div class="search-container-users">
+    <input 
+      type="text" 
+      id="searchInput" 
+      class="search-input-users" 
+      placeholder="Search by name, email, or role..."
+      aria-label="Search users by name, email, or role"
+    />
+  </div>
+
+  <!-- Users Table Section -->
+  <% if @users.any? %>
+    <div class="users-table-wrapper">
+      <table class="users-table">
+        <caption class="sr-only">
+          List of all users with their roles and actions
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Phone Number</th>
+            <th scope="col">Current Role</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="usersTableBody">
+          <% @users.each do |user| %>
+            <tr class="user-row" 
+                data-name="<%= user.full_name.downcase %>" 
+                data-email="<%= user.email.downcase %>" 
+                data-role="<%= user.role.role_name.downcase %>">
+              <th scope="row" class="user-name">
+                <span class="name-icon" aria-hidden="true">👤</span>
+                <%= user.full_name %>
+              </th>
+              <td class="user-email"><%= user.email %></td>
+              <td class="user-phone"><%= user.phone_number.presence || "—" %></td>
+              <td>
+                <span class="role-badge role-<%= user.role.role_name.downcase %>">
+                  <%= user.role.role_name %>
+                </span>
+              </td>
+              <td class="user-actions">
+                <%= form_with url: admin_user_path(user), method: :patch, local: true, class: "role-form", id: "role-form-#{user.id}" do |form| %>
+                  <div class="role-form-group">
+                    <%= form.select :role_id,
+                        options_from_collection_for_select(@roles, :id, :role_name, user.role.id),
+                        {},
+                        { class: "role-select", id: "role-select-#{user.id}" } %>
+                    <button type="button" 
+                            class="save-role-button"
+                            onclick="openRoleModal('<%= user.id %>', '<%= j(user.full_name) %>', '<%= user.role.role_name %>')">
+                      Save Role
+                    </button>
+                  </div>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+
+      <!-- No Results Message -->
+      <div id="noResults" class="no-results-users" style="display: none;">
+        No users found matching your search.
+      </div>
+    </div>
+
+    <!-- Pagination Controls -->
+    <div id="paginationContainer" class="pagination-container-users" style="display: none;">
+      <div class="pagination-info-users">
+        Showing <span id="showingStart">1</span>-<span id="showingEnd">25</span> of <span id="totalRows"><%= @users.count %></span> users
+      </div>
+      
+      <div class="pagination-controls-users">
+        <button id="prevBtn" class="pagination-btn-users" aria-label="Previous page">← Previous</button>
+        <div class="page-numbers-users" id="pageNumbers" role="navigation" aria-label="Pagination"></div>
+        <button id="nextBtn" class="pagination-btn-users" aria-label="Next page">Next →</button>
+      </div>
+      
+      <div class="rows-per-page-users">
+        <label for="rowsPerPage">Users per page:</label>
+        <select id="rowsPerPage" aria-label="Select number of users per page">
+          <option value="10">10</option>
+          <option value="25" selected>25</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+      </div>
+    </div>
+  <% else %>
+    <div class="no-users-message" role="status">
+      <p>No users found in the system.</p>
+    </div>
+  <% end %>
 </div>
+
+<!-- Role Change Confirmation Modal -->
+<div id="roleChangeModal" class="role-modal" style="display: none;">
+  <div class="role-modal-backdrop"></div>
+  <div class="role-modal-content">
+    <div class="role-modal-header">
+      <span class="role-modal-icon">🔄</span>
+      <h3 class="role-modal-title">Change User Role</h3>
+    </div>
+    
+    <div class="role-modal-body">
+      <p class="role-modal-text">
+        Are you sure you want to change <strong id="userNameToChange"></strong>'s role?
+      </p>
+      <div class="role-change-preview">
+        <div class="role-change-item">
+          <span class="role-change-label">Current Role:</span>
+          <span id="currentRoleBadge" class="role-badge"></span>
+        </div>
+        <span class="role-arrow" aria-hidden="true">→</span>
+        <div class="role-change-item">
+          <span class="role-change-label">New Role:</span>
+          <span id="newRoleBadge" class="role-badge"></span>
+        </div>
+      </div>
+      <p class="role-modal-subtext">This action will be logged for security purposes.</p>
+    </div>
+    
+    <div class="role-modal-actions">
+      <button type="button" class="role-modal-button role-modal-cancel" onclick="closeRoleModal()">
+        <span>Cancel</span>
+      </button>
+      <button type="button" class="role-modal-button role-modal-confirm" onclick="confirmRoleChange()">
+        <span aria-hidden="true">✓</span>
+        <span>Confirm Change</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+  
+  let currentFormId = null;
+
+  function openRoleModal(userId, userName, currentRole) {
+    // Prevent default form submission
+    event.preventDefault();
+    
+    const modal = document.getElementById('roleChangeModal');
+    const nameElement = document.getElementById('userNameToChange');
+    const currentRoleBadge = document.getElementById('currentRoleBadge');
+    const newRoleBadge = document.getElementById('newRoleBadge');
+    const selectElement = document.getElementById('role-select-' + userId);
+    
+    // Check if elements exist
+    if (!modal || !selectElement) {
+      console.error('Modal or select element not found');
+      return;
+    }
+    
+    // Get the selected role text
+    const newRole = selectElement.options[selectElement.selectedIndex].text;
+    
+    // Check if role actually changed
+    if (currentRole === newRole) {
+      alert('Please select a different role to make changes.');
+      return;
+    }
+    
+    // Store the form ID for submission
+    currentFormId = 'role-form-' + userId;
+    
+    // Set the user name
+    nameElement.textContent = userName;
+    
+    // Set current role badge
+    currentRoleBadge.textContent = currentRole;
+    currentRoleBadge.className = 'role-badge role-' + currentRole.toLowerCase();
+    
+    // Set new role badge
+    newRoleBadge.textContent = newRole;
+    newRoleBadge.className = 'role-badge role-' + newRole.toLowerCase();
+    
+    // Show the modal
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    
+    // Focus the cancel button
+    setTimeout(() => {
+      const cancelBtn = document.querySelector('.role-modal-cancel');
+      if (cancelBtn) {
+        cancelBtn.focus();
+      }
+    }, 100);
+  }
+  
+  function closeRoleModal() {
+    const modal = document.getElementById('roleChangeModal');
+    if (modal) {
+      modal.style.display = 'none';
+    }
+    document.body.style.overflow = 'auto';
+    currentFormId = null;
+  }
+  
+  function confirmRoleChange() {
+    if (currentFormId) {
+      const form = document.getElementById(currentFormId);
+      if (form) {
+        form.submit();
+      }
+    }
+    closeRoleModal();
+  }
+  
+  function closeToast() {
+    const toast = document.getElementById('toastNotification');
+    if (toast) {
+      toast.classList.add('toast-hide');
+      setTimeout(() => {
+        toast.remove();
+      }, 300);
+    }
+  }
+  
+  // Make functions global for onclick handlers
+  window.openRoleModal = openRoleModal;
+  window.closeRoleModal = closeRoleModal;
+  window.confirmRoleChange = confirmRoleChange;
+  window.closeToast = closeToast;
+  
+  // ============ PAGINATION AND SEARCH FUNCTIONALITY ============
+  function initializePagination() {
+    const searchInput = document.getElementById('searchInput');
+    const tbody = document.getElementById('usersTableBody');
+    const noResults = document.getElementById('noResults');
+    
+    // Verify all elements exist
+    if (!tbody || !searchInput) {
+      console.error('Required elements not found');
+      return;
+    }
+    
+    const allRows = Array.from(tbody.getElementsByTagName('tr'));
+    
+    // If no rows found, wait and retry
+    if (allRows.length === 0) {
+      console.warn('No rows found, retrying...');
+      setTimeout(initializePagination, 50);
+      return;
+    }
+    
+    console.log('Initializing pagination with', allRows.length, 'rows');
+    
+    // Pagination elements
+    const paginationContainer = document.getElementById('paginationContainer');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const pageNumbers = document.getElementById('pageNumbers');
+    const rowsPerPageSelect = document.getElementById('rowsPerPage');
+    const showingStart = document.getElementById('showingStart');
+    const showingEnd = document.getElementById('showingEnd');
+    const totalRowsSpan = document.getElementById('totalRows');
+    
+    let currentPage = 1;
+    let rowsPerPage = 25;
+    let filteredRows = [...allRows];
+    
+    function updatePagination() {
+      const totalRows = filteredRows.length;
+      const totalPages = Math.ceil(totalRows / rowsPerPage);
+      
+      // Show pagination if we have more rows than rowsPerPage
+      if (totalRows > rowsPerPage) {
+        paginationContainer.style.display = 'flex';
+        console.log('Pagination shown:', totalRows, 'rows,', totalPages, 'pages');
+      } else {
+        paginationContainer.style.display = 'none';
+        console.log('Pagination hidden:', totalRows, 'rows');
+      }
+      
+      // Update info text
+      const start = totalRows === 0 ? 0 : (currentPage - 1) * rowsPerPage + 1;
+      const end = Math.min(currentPage * rowsPerPage, totalRows);
+      showingStart.textContent = start;
+      showingEnd.textContent = end;
+      totalRowsSpan.textContent = totalRows;
+      
+      // Update button states
+      prevBtn.disabled = currentPage === 1;
+      nextBtn.disabled = currentPage === totalPages || totalRows === 0;
+      
+      // Update ARIA attributes for buttons
+      prevBtn.setAttribute('aria-disabled', currentPage === 1);
+      nextBtn.setAttribute('aria-disabled', currentPage === totalPages || totalRows === 0);
+      
+      // Generate page numbers
+      pageNumbers.innerHTML = '';
+      const maxPageButtons = 5;
+      let startPage = Math.max(1, currentPage - Math.floor(maxPageButtons / 2));
+      let endPage = Math.min(totalPages, startPage + maxPageButtons - 1);
+      
+      if (endPage - startPage < maxPageButtons - 1) {
+        startPage = Math.max(1, endPage - maxPageButtons + 1);
+      }
+      
+      for (let i = startPage; i <= endPage; i++) {
+        const btn = document.createElement('button');
+        btn.textContent = i;
+        btn.className = 'page-num-btn-users' + (i === currentPage ? ' active' : '');
+        btn.setAttribute('aria-label', `${i === currentPage ? 'Current page, ' : ''}Page ${i}`);
+        btn.setAttribute('aria-current', i === currentPage ? 'page' : 'false');
+        btn.addEventListener('click', () => goToPage(i));
+        pageNumbers.appendChild(btn);
+      }
+      
+      // Show/hide all rows first
+      allRows.forEach(row => row.style.display = 'none');
+      
+      // Show only current page rows
+      const startIndex = (currentPage - 1) * rowsPerPage;
+      const endIndex = startIndex + rowsPerPage;
+      filteredRows.slice(startIndex, endIndex).forEach(row => {
+        row.style.display = '';
+      });
+    }
+    
+    function goToPage(page) {
+      currentPage = page;
+      updatePagination();
+      
+      // Announce page change to screen readers
+      const announcement = document.createElement('div');
+      announcement.setAttribute('role', 'status');
+      announcement.setAttribute('aria-live', 'polite');
+      announcement.className = 'sr-only';
+      announcement.textContent = `Page ${page} loaded`;
+      document.body.appendChild(announcement);
+      setTimeout(() => announcement.remove(), 1000);
+    }
+    
+    function filterRows(searchTerm) {
+      searchTerm = searchTerm.toLowerCase().trim();
+      
+      if (searchTerm === '') {
+        filteredRows = [...allRows];
+      } else {
+        filteredRows = allRows.filter(row => {
+          const name = row.getAttribute('data-name') || '';
+          const email = row.getAttribute('data-email') || '';
+          const role = row.getAttribute('data-role') || '';
+          return name.includes(searchTerm) || email.includes(searchTerm) || role.includes(searchTerm);
+        });
+      }
+      
+      // Reset to page 1 when filtering
+      currentPage = 1;
+      
+      // Show no results message if needed
+      if (filteredRows.length === 0 && searchTerm !== '') {
+        noResults.style.display = 'block';
+        paginationContainer.style.display = 'none';
+      } else {
+        noResults.style.display = 'none';
+      }
+      
+      updatePagination();
+    }
+    
+    // Search input handler
+    searchInput.addEventListener('input', function() {
+      filterRows(this.value);
+    });
+    
+    // Rows per page change handler
+    rowsPerPageSelect.addEventListener('change', function() {
+      rowsPerPage = parseInt(this.value);
+      currentPage = 1;
+      updatePagination();
+    });
+    
+    // Previous/Next button handlers
+    prevBtn.addEventListener('click', () => {
+      if (currentPage > 1) {
+        goToPage(currentPage - 1);
+      }
+    });
+    
+    nextBtn.addEventListener('click', () => {
+      const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+      if (currentPage < totalPages) {
+        goToPage(currentPage + 1);
+      }
+    });
+    
+    // Initial pagination setup
+    filteredRows = [...allRows];
+    updatePagination();
+    
+    console.log('Pagination initialized successfully');
+  }
+  // ============ END: PAGINATION AND SEARCH FUNCTIONALITY ============
+  
+  // Initialize event listeners when DOM is ready
+  function initialize() {
+    // Hide any duplicate flash messages (non-toast format)
+    const pageFlash = document.querySelector('.users-container')?.previousElementSibling;
+    if (pageFlash && pageFlash.textContent.includes('Successfully updated')) {
+      pageFlash.style.display = 'none';
+    }
+    
+    // Ensure modal is hidden on page load
+    const modal = document.getElementById('roleChangeModal');
+    if (modal) {
+      modal.style.display = 'none';
+    }
+    
+    // Auto-dismiss toast notification
+    const toast = document.getElementById('toastNotification');
+    if (toast) {
+      // Slide in animation
+      setTimeout(() => {
+        toast.classList.add('toast-show');
+      }, 100);
+      
+      // Auto-dismiss after 4 seconds
+      setTimeout(() => {
+        closeToast();
+      }, 4000);
+    }
+    
+    // Close modal when clicking backdrop
+    const backdrop = document.querySelector('.role-modal-backdrop');
+    if (backdrop) {
+      backdrop.addEventListener('click', closeRoleModal);
+    }
+    
+    // Close modal on Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('roleChangeModal');
+        if (modal && modal.style.display === 'block') {
+          closeRoleModal();
+        }
+      }
+    });
+    
+    // Initialize pagination and search
+    initializePagination();
+  }
+  
+  // Try multiple initialization strategies
+  if (document.readyState === 'loading') {
+    // DOM is still loading
+    document.addEventListener('DOMContentLoaded', initialize);
+  } else {
+    // DOM is already loaded (common in Turbo/Turbolinks)
+    initialize();
+  }
+  
+  // Also listen for Turbo/Turbolinks events (Rails default)
+  document.addEventListener('turbo:load', initialize);
+  document.addEventListener('turbolinks:load', initialize);
+})();
+</script>

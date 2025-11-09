@@ -76,12 +76,12 @@ RSpec.describe 'Event Check-in Feature', type: :feature do
     visit events_path
 
     # Active event should show check-in button
-    within("tr", text: "Active Event") do
+    within("article.event-card", text: "Active Event") do
       expect(page).to have_button("Check In")
     end
 
     # Future event should NOT show check-in button
-    within("tr", text: "Future Event") do
+    within("article.event-card", text: "Future Event") do
       expect(page).not_to have_button("Check In")
     end
   end
@@ -164,7 +164,7 @@ RSpec.describe 'Event Check-in Feature', type: :feature do
 
     visit events_path
 
-    within("tr", text: "Public Meeting") do
+    within("article.event-card", text: "Public Meeting") do
       click_button "Check In"
     end
 
@@ -194,7 +194,7 @@ RSpec.describe 'Event Check-in Feature', type: :feature do
 
     # Try to check in again
     visit events_path
-    within("tr", text: "Single Check-in Event") do
+    within("article.event-card", text: "Single Check-in Event") do
       expect(page).to have_content("✓ Checked In")
       expect(page).not_to have_button("Check In")
     end
@@ -216,7 +216,7 @@ RSpec.describe 'Event Check-in Feature', type: :feature do
     )
 
     visit events_path
-    within("tr", text: "Public Event") do
+    within("article.event-card", text: "Public Event") do
       expect(page).to have_button("Check In")
     end
   end
@@ -237,7 +237,7 @@ RSpec.describe 'Event Check-in Feature', type: :feature do
     )
 
     visit events_path
-    within("tr", text: "Private Event") do
+    within("article.event-card", text: "Private Event") do
       expect(page).to have_button("Check In")
     end
   end
@@ -270,10 +270,10 @@ RSpec.describe 'Event Check-in Feature', type: :feature do
     )
 
     visit events_path
-    within("tr", text: "Public Event") do
+    within("article.event-card", text: "Public Event") do
       expect(page).to have_button("Check In")
     end
-    within("tr", text: "Social Event") do
+    within("article.event-card", text: "Social Event") do
       expect(page).not_to have_button("Check In")
     end
   end
@@ -307,11 +307,11 @@ RSpec.describe 'Event Check-in Feature', type: :feature do
 
     visit events_path
 
-    within("tr", text: "Public for Admin") do
+    within("article.event-card", text: "Public for Admin") do
       expect(page).to have_button("Check In")
     end
 
-    within("tr", text: "Private for Admin") do
+    within("article.event-card", text: "Private for Admin") do
       expect(page).to have_button("Check In")
     end
   end
@@ -371,7 +371,7 @@ RSpec.describe 'Event Check-in Feature', type: :feature do
 
     # Button should not appear anymore
     visit events_path
-    within("tr", text: "Single Entry Event") do
+    within("article.event-card", text: "Single Entry Event") do
       expect(page).not_to have_button("Check In")
       expect(page).to have_content("✓ Checked In")
     end

@@ -259,7 +259,7 @@
                   <td>
                     <% if e&.event_start %>
                       <time datetime="<%= e.event_start.iso8601 %>">
-                        <%= e.event_start.in_time_zone.strftime("%b %-d, %Y %-l:%M %p") %>
+                        <%= e.event_start.in_time_zone('Central Time (US & Canada)').strftime("%b %-d, %Y %-l:%M %p") %>
                       </time>
                     <% else %>
                       —
@@ -270,7 +270,7 @@
                   <td>
                     <% if a.checked_in_at %>
                       <time datetime="<%= a.checked_in_at.iso8601 %>">
-                        <%= a.checked_in_at.in_time_zone.strftime("%b %-d, %Y %-l:%M %p") %>
+                        <%= a.checked_in_at.in_time_zone('Central Time (US & Canada)').strftime("%b %-d, %Y %-l:%M %p") %>
                       </time>
                     <% else %>
                       —

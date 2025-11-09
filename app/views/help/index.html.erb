@@ -1,0 +1,215 @@
+<% content_for :title, "Help & Guide" %>
+
+<div class="help-container">
+
+  <!-- Events Section -->
+  <section id="events-section" class="help-section" aria-labelledby="events-heading">
+    <h2 id="events-heading" class="help-section-title">
+      <span class="section-icon" aria-hidden="true">📅</span>
+      Managing Events
+    </h2>
+
+    <!-- How to View Events -->
+    <article class="help-card">
+      <h3 class="help-card-title">
+        <span class="step-number">1</span>
+        Viewing Events
+      </h3>
+      <div class="help-card-content">
+        <p class="help-description">See all upcoming and past events organized by YAF.</p>
+        <ol class="help-steps">
+          <li>1. Click on <strong>"📅 Events"</strong> in the left sidebar</li>
+          <li>2. Browse <strong>"Current Events"</strong> to see upcoming activities</li>
+          <li>3. Scroll down to <strong>"Past Events"</strong> to view event history</li>
+          <li>4. Click <strong>"Show More"</strong> on any event card to see full details</li>
+        </ol>
+        <div class="help-tip">
+          <span class="tip-icon" aria-hidden="true">💡</span>
+          <p><strong>Tip:</strong> Events are automatically sorted by date, with the nearest events appearing first.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- How to Check In -->
+    <article class="help-card">
+      <h3 class="help-card-title">
+        <span class="step-number">2</span>
+        Checking In to Events
+      </h3>
+      <div class="help-card-content">
+        <p class="help-description">Earn points by checking in to events you attend.</p>
+        <ol class="help-steps">
+          <li>1. Navigate to the <strong>Events page</strong></li>
+          <li>2. Find the event you're attending in the <strong>"Current Events"</strong> section</li>
+          <li>3. Look for the <strong>"Check In to Event"</strong> button on the event card</li>
+          <li>4. Click the button to check in</li>
+          <li>5. You'll see a <strong>"Checked In"</strong> confirmation</li>
+        </ol>
+        <div class="help-note">
+          <span class="note-icon" aria-hidden="true">ℹ️</span>
+          <p><strong>Note:</strong> You can only check in during the event's active time period. The button will only appear when the event is happening.</p>
+        </div>
+        <% if current_user && current_user.role && ["Alumni"].include?(current_user.role.role_name) %>
+          <div class="help-warning">
+            <span class="warning-icon" aria-hidden="true">⚠️</span>
+            <p><strong>Alumni Note:</strong> You cannot check in to Social Events, but you can attend all other event types.</p>
+          </div>
+        <% end %>
+      </div>
+    </article>
+  </section>
+
+  <!-- Profile Section -->
+  <section id="profile-section" class="help-section" aria-labelledby="profile-heading">
+    <h2 id="profile-heading" class="help-section-title">
+      <span class="section-icon" aria-hidden="true">👤</span>
+      Your Profile
+    </h2>
+
+    <article class="help-card">
+      <h3 class="help-card-title">
+        <span class="step-number">1</span>
+        Viewing Your Profile
+      </h3>
+      <div class="help-card-content">
+        <p class="help-description">Access your personal information and event attendance history.</p>
+        <ol class="help-steps">
+          <li>1. Click on <strong>"👤 Profile"</strong> in the left sidebar</li>
+          <li>2. View your contact information, role, and total points earned</li>
+          <li>3. Scroll down to see your <strong>"Events Attended"</strong> section</li>
+          <li>4. Review all events you've checked in to with dates and locations</li>
+        </ol>
+        <div class="help-tip">
+          <span class="tip-icon" aria-hidden="true">💡</span>
+          <p><strong>Tip:</strong> Your total points are calculated automatically based on the events you've attended.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- Chatrooms Section -->
+  <section id="chatrooms-section" class="help-section" aria-labelledby="chatrooms-heading">
+    <h2 id="chatrooms-heading" class="help-section-title">
+      <span class="section-icon" aria-hidden="true">💬</span>
+      Using Chatrooms
+    </h2>
+
+    <article class="help-card">
+      <h3 class="help-card-title">
+        <span class="step-number">1</span>
+        Joining Conversations
+      </h3>
+      <div class="help-card-content">
+        <p class="help-description">Communicate with other members in real-time chatrooms.</p>
+        <ol class="help-steps">
+          <li>1. Click on <strong>"💬 Chatrooms"</strong> in the left sidebar</li>
+          <li>2. Browse available chatrooms</li>
+          <li>3. Click on a chatroom to enter and view messages</li>
+          <li>4. Type your message in the text box at the bottom</li>
+          <li>5. Press <strong>Enter</strong> or click <strong>"Send"</strong> to post your message</li>
+        </ol>
+        <div class="help-note">
+          <span class="note-icon" aria-hidden="true">ℹ️</span>
+          <p><strong>Community Guidelines:</strong> Please be respectful and follow community guidelines when chatting with other members.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <% if current_user && current_user.role && current_user.role.role_name == "Admin" %>
+    <!-- Admin Section -->
+    <section id="admin-section" class="help-section" aria-labelledby="admin-heading">
+      <h2 id="admin-heading" class="help-section-title">
+        <span class="section-icon" aria-hidden="true">⚙️</span>
+        Admin Tools
+      </h2>
+
+      <!-- Admin: Creating & Managing Events -->
+      <article class="help-card help-card-admin">
+        <h3 class="help-card-title">
+          <span class="admin-badge">Admin</span>
+          Creating & Managing Events
+        </h3>
+        <div class="help-card-content">
+          <p class="help-description">As an admin, you can create, edit, and delete events.</p>
+          <h4 class="help-subsection-title">Creating a New Event:</h4>
+          <ol class="help-steps">
+            <li>1. Go to the Events page</li>
+            <li>2. Click the <strong>"➕ Create New Event"</strong> button at the bottom</li>
+            <li>3. Fill in all required fields</li>
+            <li>4. Click <strong>"Create Event"</strong> to publish</li>
+          </ol>
+          <h4 class="help-subsection-title">Editing or Deleting Events:</h4>
+          <ol class="help-steps">
+            <li>1. Find the event on the Events page</li>
+            <li>2. Click <strong>"✏️ Edit"</strong> to modify event details</li>
+            <li>3. Click <strong>"🗑️ Delete"</strong> to remove the event</li>
+          </ol>
+        </div>
+      </article>
+
+      <!-- Managing Users -->
+      <article class="help-card help-card-admin">
+        <h3 class="help-card-title">
+          <span class="admin-badge">Admin</span>
+          Managing Users
+        </h3>
+        <div class="help-card-content">
+          <p class="help-description">Administer user accounts and permissions.</p>
+          <ol class="help-steps">
+            <li>1. Click on <strong>"👥 Manage Users"</strong> in the sidebar</li>
+            <li>2. View all registered users</li>
+            <li>3. Click on a user to view their profile and attendance</li>
+            <li>4. Change user roles (Member, Alumni, Admin, Visitor)</li>
+          </ol>
+          <div class="help-note">
+            <span class="note-icon" aria-hidden="true">ℹ️</span>
+            <p>
+              <ul>
+                <li><strong>Admin:</strong> Full access to all features</li>
+                <li><strong>Member:</strong> Can check in to all events</li>
+                <li><strong>Alumni:</strong> Can check in to all events except Social Events</li>
+                <li><strong>Visitor:</strong> Can only view public events, cannot check in</li>
+              </ul>
+            </p>
+          </div>
+        </div>
+      </article>
+    </section>
+  <% end %>
+
+  <!-- General Tips Section -->
+  <section class="help-section" aria-labelledby="tips-heading">
+    <h2 id="tips-heading" class="help-section-title">
+      <span class="section-icon" aria-hidden="true">✨</span>
+      General Tips
+    </h2>
+
+    <div class="help-tips-grid">
+      <article class="help-tip-card">
+        <div class="tip-card-icon">🌙</div>
+        <h3 class="tip-card-title">Dark Mode</h3>
+        <p>Toggle dark mode using the button in the top-right corner in profile page for comfortable viewing in low light.</p>
+      </article>
+
+      <article class="help-tip-card">
+        <div class="tip-card-icon">⌨️</div>
+        <h3 class="tip-card-title">Keyboard Navigation</h3>
+        <p>Use Tab to navigate between elements and Enter to activate buttons. All features are accessible via keyboard.</p>
+      </article>
+
+      <article class="help-tip-card">
+        <div class="tip-card-icon">🔔</div>
+        <h3 class="tip-card-title">Stay Updated</h3>
+        <p>Check the Events page regularly to stay informed about upcoming activities and opportunities to earn points.</p>
+      </article>
+
+      <article class="help-tip-card">
+        <div class="tip-card-icon">📱</div>
+        <h3 class="tip-card-title">Mobile Friendly</h3>
+        <p>This application works on mobile devices.</p>
+      </article>
+    </div>
+  </section>
+
+</div>

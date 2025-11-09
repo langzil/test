@@ -3,7 +3,7 @@ class Admin::UsersController < ApplicationController
 
   def index
     @users = User.includes(:role).order(:last_name, :first_name)
-    @roles = Role.all.order(:role_name)
+    @roles = Role.where.not(role_name: "Officer").order(:role_name)
   end
 
   def update

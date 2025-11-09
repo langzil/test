@@ -5,13 +5,15 @@
 
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <%= action_cable_meta_tag %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "events",  "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "navbar",  "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "dark_mode", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "help", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "users", "data-turbo-track": "reload" %>
     
-    <%= javascript_importmap_tags %>
-
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
 
     <style>
       .flash__alert { color: red; }
@@ -74,6 +76,13 @@
               <% end %>
             </li>
           <% end %>
+
+          <li class="nav-item">
+            <%= link_to help_path, class: "nav-link" do %>
+              <span class="nav-icon">❔</span>
+              <span class="nav-text">Help</span>
+            <% end %>
+          </li>
         </ul>
 
         <div class="sidebar-footer">
@@ -86,13 +95,7 @@
 
       <!-- Main Content Area -->
       <main class="main-content">
-        <% if flash.any? %>
-          <% flash.each do |key, value| %>
-            <section class="flash flash__<%= key %>">
-              <%= value.is_a?(String) ? value.html_safe : value.to_s %>
-            </section>
-          <% end %>
-        <% end %>
+        <!-- Flash messages are now handled by toast notifications in individual views -->
 
         <%= yield %>
       </main>
@@ -100,7 +103,8 @@
   </body>
 
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    // Function to initialize dark mode toggle
+    function initializeDarkMode() {
       const darkModeToggle = document.getElementById('dark-mode-toggle');
       const toggleIcon = document.getElementById('toggle-icon');
       const toggleText = document.getElementById('toggle-text');
@@ -115,22 +119,38 @@
 
       // Toggle dark mode
       if (darkModeToggle) {
-        darkModeToggle.addEventListener('click', function() {
+        // Remove any existing listeners to prevent duplicates
+        const newToggle = darkModeToggle.cloneNode(true);
+        darkModeToggle.parentNode.replaceChild(newToggle, darkModeToggle);
+        
+        newToggle.addEventListener('click', function() {
           document.documentElement.classList.toggle('dark-mode');
           
           let darkModeEnabled = document.documentElement.classList.contains('dark-mode');
           
+          const icon = document.getElementById('toggle-icon');
+          const text = document.getElementById('toggle-text');
+          
           if (darkModeEnabled) {
             localStorage.setItem('darkMode', 'enabled');
-            if (toggleIcon) toggleIcon.textContent = '☀️';
-            if (toggleText) toggleText.textContent = 'Light Mode';
+            if (icon) icon.textContent = '☀️';
+            if (text) text.textContent = 'Light Mode';
           } else {
             localStorage.setItem('darkMode', 'disabled');
-            if (toggleIcon) toggleIcon.textContent = '🌙';
-            if (toggleText) toggleText.textContent = 'Dark Mode';
+            if (icon) icon.textContent = '🌙';
+            if (text) text.textContent = 'Dark Mode';
           }
         });
       }
-    });
+    }
+
+    // Run on initial page load
+    document.addEventListener('DOMContentLoaded', initializeDarkMode);
+    
+    // Run on Turbo navigation (for Turbo/Turbolinks in Rails 7)
+    document.addEventListener('turbo:load', initializeDarkMode);
+    
+    // Fallback for older Turbolinks
+    document.addEventListener('turbolinks:load', initializeDarkMode);
   </script>
 </html>
