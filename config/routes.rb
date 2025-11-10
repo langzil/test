@@ -25,7 +25,11 @@ Rails.application.routes.draw do
 
   # Only index and show for chatrooms - no create, edit, update, or destroy
   resources :chatrooms, only: [:index, :show] do
-    resources :messages, only: [:create]
+    resources :messages, only: [:create, :destroy] do
+      member do
+        post :flag
+      end
+    end
   end
   
   resources :events do
@@ -36,6 +40,8 @@ Rails.application.routes.draw do
   
   namespace :admin do
     resources :users, only: [:index, :update]
+    resources :message_flags, only: [:index, :update, :destroy]
+    resources :user_timeouts, only: [:create, :destroy]
   end
   
   get "/profile", to: "users#show", as: :user_profile
