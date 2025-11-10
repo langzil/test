@@ -8,30 +8,45 @@
 
   <!-- Toast Notification -->
   <% if flash[:notice] %>
-    <div id="toastNotification" class="toast-notification toast-success">
-      <div class="toast-icon">✓</div>
+    <div id="toastNotification" class="toast-notification toast-success" role="alert" aria-live="polite">
+      <div class="toast-icon" aria-hidden="true">✓</div>
       <div class="toast-content">
         <p class="toast-message"><%= flash[:notice] %></p>
       </div>
-      <button type="button" class="toast-close" onclick="closeToast()">×</button>
+      <button type="button" class="toast-close" onclick="closeToast()" aria-label="Close notification">×</button>
     </div>
   <% end %>
 
   <!-- Info Banner -->
-  <div class="admin-info-banner">
+  <div class="admin-info-banner" role="region" aria-label="Administrator information">
     <span class="info-icon" aria-hidden="true">ℹ️</span>
     <p>As an admin, you can change user roles below. Changes are logged for security.</p>
   </div>
 
-  <!-- Search Bar -->
-  <div class="search-container-users">
-    <input 
-      type="text" 
-      id="searchInput" 
-      class="search-input-users" 
-      placeholder="Search by name, email, or role..."
-      aria-label="Search users by name, email, or role"
-    />
+  <!-- Search Bar and Filter Container -->
+  <div class="search-filter-container">
+    <!-- Search Bar -->
+    <div class="search-container-users">
+      <label for="searchInput" class="sr-only">Search users by name or email</label>
+      <input 
+        type="text" 
+        id="searchInput" 
+        class="search-input-users" 
+        placeholder="Search by name or email..."
+        aria-label="Search users by name or email"
+      />
+    </div>
+
+    <!-- Role Filter Dropdown -->
+    <div class="filter-container-users">
+      <label for="roleFilter" class="filter-label">Filter by Role:</label>
+      <select id="roleFilter" class="role-filter-select" aria-label="Filter users by role">
+        <option value="">All Roles</option>
+        <% @roles.each do |role| %>
+          <option value="<%= role.role_name.downcase %>"><%= role.role_name %></option>
+        <% end %>
+      </select>
+    </div>
   </div>
 
   <!-- Users Table Section -->
@@ -61,22 +76,31 @@
                 <%= user.full_name %>
               </th>
               <td class="user-email"><%= user.email %></td>
-              <td class="user-phone"><%= user.phone_number.presence || "—" %></td>
+              <td class="user-phone">
+                <% if user.phone_number.present? %>
+                  <%= user.phone_number %>
+                <% else %>
+                  <span aria-label="Not provided">—</span>
+                <% end %>
+              </td>
               <td>
-                <span class="role-badge role-<%= user.role.role_name.downcase %>">
+                <span class="role-badge role-<%= user.role.role_name.downcase %>" role="status" aria-label="Current role: <%= user.role.role_name %>">
                   <%= user.role.role_name %>
                 </span>
               </td>
               <td class="user-actions">
                 <%= form_with url: admin_user_path(user), method: :patch, local: true, class: "role-form", id: "role-form-#{user.id}" do |form| %>
                   <div class="role-form-group">
+                    <label for="role-select-<%= user.id %>" class="sr-only">Change role for <%= user.full_name %></label>
                     <%= form.select :role_id,
                         options_from_collection_for_select(@roles, :id, :role_name, user.role.id),
                         {},
-                        { class: "role-select", id: "role-select-#{user.id}" } %>
+                        { class: "role-select", id: "role-select-#{user.id}", 'aria-label': "Select new role for #{user.full_name}" } %>
                     <button type="button" 
                             class="save-role-button"
-                            onclick="openRoleModal('<%= user.id %>', '<%= j(user.full_name) %>', '<%= user.role.role_name %>')">
+                            id="save-role-btn-<%= user.id %>"
+                            onclick="openRoleModal('<%= user.id %>', '<%= j(user.full_name) %>', '<%= user.role.role_name %>')"
+                            aria-label="Save role change for <%= user.full_name %>">
                       Save Role
                     </button>
                   </div>
@@ -88,21 +112,21 @@
       </table>
 
       <!-- No Results Message -->
-      <div id="noResults" class="no-results-users" style="display: none;">
-        No users found matching your search.
+      <div id="noResults" class="no-results-users" style="display: none;" role="status" aria-live="polite">
+        No users found matching your search and filter criteria.
       </div>
     </div>
 
     <!-- Pagination Controls -->
-    <div id="paginationContainer" class="pagination-container-users" style="display: none;">
-      <div class="pagination-info-users">
+    <div id="paginationContainer" class="pagination-container-users" style="display: none;" role="navigation" aria-label="User list pagination">
+      <div class="pagination-info-users" role="status" aria-live="polite" aria-atomic="true">
         Showing <span id="showingStart">1</span>-<span id="showingEnd">25</span> of <span id="totalRows"><%= @users.count %></span> users
       </div>
       
       <div class="pagination-controls-users">
-        <button id="prevBtn" class="pagination-btn-users" aria-label="Previous page">← Previous</button>
-        <div class="page-numbers-users" id="pageNumbers" role="navigation" aria-label="Pagination"></div>
-        <button id="nextBtn" class="pagination-btn-users" aria-label="Next page">Next →</button>
+        <button id="prevBtn" class="pagination-btn-users" aria-label="Go to previous page">← Previous</button>
+        <div class="page-numbers-users" id="pageNumbers" role="group" aria-label="Pagination pages"></div>
+        <button id="nextBtn" class="pagination-btn-users" aria-label="Go to next page">Next →</button>
       </div>
       
       <div class="rows-per-page-users">
@@ -123,16 +147,16 @@
 </div>
 
 <!-- Role Change Confirmation Modal -->
-<div id="roleChangeModal" class="role-modal" style="display: none;">
-  <div class="role-modal-backdrop"></div>
+<div id="roleChangeModal" class="role-modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDescription">
+  <div class="role-modal-backdrop" aria-hidden="true"></div>
   <div class="role-modal-content">
     <div class="role-modal-header">
-      <span class="role-modal-icon">🔄</span>
-      <h3 class="role-modal-title">Change User Role</h3>
+      <span class="role-modal-icon" aria-hidden="true">🔄</span>
+      <h3 class="role-modal-title" id="modalTitle">Change User Role</h3>
     </div>
     
     <div class="role-modal-body">
-      <p class="role-modal-text">
+      <p class="role-modal-text" id="modalDescription">
         Are you sure you want to change <strong id="userNameToChange"></strong>'s role?
       </p>
       <div class="role-change-preview">
@@ -166,10 +190,14 @@
   'use strict';
   
   let currentFormId = null;
+  let lastFocusedElement = null;
 
   function openRoleModal(userId, userName, currentRole) {
     // Prevent default form submission
     event.preventDefault();
+    
+    // Store the element that triggered the modal
+    lastFocusedElement = document.getElementById('save-role-btn-' + userId);
     
     const modal = document.getElementById('roleChangeModal');
     const nameElement = document.getElementById('userNameToChange');
@@ -210,13 +238,17 @@
     modal.style.display = 'block';
     document.body.style.overflow = 'hidden';
     
-    // Focus the cancel button
+    // Focus the cancel button and set up focus trap
     setTimeout(() => {
       const cancelBtn = document.querySelector('.role-modal-cancel');
       if (cancelBtn) {
         cancelBtn.focus();
       }
+      setupFocusTrap(modal);
     }, 100);
+    
+    // Announce modal opening to screen readers
+    announceToScreenReader('Role change confirmation dialog opened');
   }
   
   function closeRoleModal() {
@@ -226,12 +258,22 @@
     }
     document.body.style.overflow = 'auto';
     currentFormId = null;
+    
+    // Return focus to the button that opened the modal
+    if (lastFocusedElement) {
+      lastFocusedElement.focus();
+      lastFocusedElement = null;
+    }
+    
+    // Announce modal closing to screen readers
+    announceToScreenReader('Role change dialog closed');
   }
   
   function confirmRoleChange() {
     if (currentFormId) {
       const form = document.getElementById(currentFormId);
       if (form) {
+        announceToScreenReader('Submitting role change');
         form.submit();
       }
     }
@@ -248,20 +290,59 @@
     }
   }
   
+  // Focus trap for modal
+  function setupFocusTrap(modal) {
+    const focusableElements = modal.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    const firstFocusable = focusableElements[0];
+    const lastFocusable = focusableElements[focusableElements.length - 1];
+    
+    function handleTabKey(e) {
+      if (e.key !== 'Tab') return;
+      
+      if (e.shiftKey) {
+        if (document.activeElement === firstFocusable) {
+          lastFocusable.focus();
+          e.preventDefault();
+        }
+      } else {
+        if (document.activeElement === lastFocusable) {
+          firstFocusable.focus();
+          e.preventDefault();
+        }
+      }
+    }
+    
+    modal.addEventListener('keydown', handleTabKey);
+  }
+  
+  // Screen reader announcements
+  function announceToScreenReader(message) {
+    const announcement = document.createElement('div');
+    announcement.setAttribute('role', 'status');
+    announcement.setAttribute('aria-live', 'polite');
+    announcement.className = 'sr-only';
+    announcement.textContent = message;
+    document.body.appendChild(announcement);
+    setTimeout(() => announcement.remove(), 1000);
+  }
+  
   // Make functions global for onclick handlers
   window.openRoleModal = openRoleModal;
   window.closeRoleModal = closeRoleModal;
   window.confirmRoleChange = confirmRoleChange;
   window.closeToast = closeToast;
   
-  // ============ PAGINATION AND SEARCH FUNCTIONALITY ============
+  // ============ PAGINATION, SEARCH, AND FILTER FUNCTIONALITY ============
   function initializePagination() {
     const searchInput = document.getElementById('searchInput');
+    const roleFilter = document.getElementById('roleFilter');
     const tbody = document.getElementById('usersTableBody');
     const noResults = document.getElementById('noResults');
     
     // Verify all elements exist
-    if (!tbody || !searchInput) {
+    if (!tbody || !searchInput || !roleFilter) {
       console.error('Required elements not found');
       return;
     }
@@ -295,13 +376,13 @@
       const totalRows = filteredRows.length;
       const totalPages = Math.ceil(totalRows / rowsPerPage);
       
-      // Show pagination if we have more rows than rowsPerPage
-      if (totalRows > rowsPerPage) {
+      // Show pagination if there are any users (even if all fit on one page)
+      if (totalRows > 0) {
         paginationContainer.style.display = 'flex';
         console.log('Pagination shown:', totalRows, 'rows,', totalPages, 'pages');
       } else {
         paginationContainer.style.display = 'none';
-        console.log('Pagination hidden:', totalRows, 'rows');
+        console.log('Pagination hidden: no rows');
       }
       
       // Update info text
@@ -333,7 +414,7 @@
         const btn = document.createElement('button');
         btn.textContent = i;
         btn.className = 'page-num-btn-users' + (i === currentPage ? ' active' : '');
-        btn.setAttribute('aria-label', `${i === currentPage ? 'Current page, ' : ''}Page ${i}`);
+        btn.setAttribute('aria-label', `${i === currentPage ? 'Current page, ' : 'Go to '}page ${i}`);
         btn.setAttribute('aria-current', i === currentPage ? 'page' : 'false');
         btn.addEventListener('click', () => goToPage(i));
         pageNumbers.appendChild(btn);
@@ -355,53 +436,62 @@
       updatePagination();
       
       // Announce page change to screen readers
-      const announcement = document.createElement('div');
-      announcement.setAttribute('role', 'status');
-      announcement.setAttribute('aria-live', 'polite');
-      announcement.className = 'sr-only';
-      announcement.textContent = `Page ${page} loaded`;
-      document.body.appendChild(announcement);
-      setTimeout(() => announcement.remove(), 1000);
+      announceToScreenReader(`Page ${page} of ${Math.ceil(filteredRows.length / rowsPerPage)} loaded`);
     }
     
-    function filterRows(searchTerm) {
-      searchTerm = searchTerm.toLowerCase().trim();
+    function applyFilters() {
+      const searchTerm = searchInput.value.toLowerCase().trim();
+      const selectedRole = roleFilter.value.toLowerCase().trim();
       
-      if (searchTerm === '') {
-        filteredRows = [...allRows];
-      } else {
-        filteredRows = allRows.filter(row => {
-          const name = row.getAttribute('data-name') || '';
-          const email = row.getAttribute('data-email') || '';
-          const role = row.getAttribute('data-role') || '';
-          return name.includes(searchTerm) || email.includes(searchTerm) || role.includes(searchTerm);
-        });
-      }
+      filteredRows = allRows.filter(row => {
+        const name = row.getAttribute('data-name') || '';
+        const email = row.getAttribute('data-email') || '';
+        const role = row.getAttribute('data-role') || '';
+        
+        // Check search term (name or email)
+        const matchesSearch = searchTerm === '' || 
+                             name.includes(searchTerm) || 
+                             email.includes(searchTerm);
+        
+        // Check role filter
+        const matchesRole = selectedRole === '' || role === selectedRole;
+        
+        // Must match both search AND role filter
+        return matchesSearch && matchesRole;
+      });
       
       // Reset to page 1 when filtering
       currentPage = 1;
       
       // Show no results message if needed
-      if (filteredRows.length === 0 && searchTerm !== '') {
+      if (filteredRows.length === 0 && (searchTerm !== '' || selectedRole !== '')) {
         noResults.style.display = 'block';
         paginationContainer.style.display = 'none';
+        announceToScreenReader('No users found matching your search criteria');
       } else {
         noResults.style.display = 'none';
+        announceToScreenReader(`${filteredRows.length} users found`);
       }
       
       updatePagination();
     }
     
-    // Search input handler
+    // Search input handler with debounce for performance
+    let searchTimeout;
     searchInput.addEventListener('input', function() {
-      filterRows(this.value);
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(applyFilters, 300);
     });
+    
+    // Role filter handler
+    roleFilter.addEventListener('change', applyFilters);
     
     // Rows per page change handler
     rowsPerPageSelect.addEventListener('change', function() {
       rowsPerPage = parseInt(this.value);
       currentPage = 1;
       updatePagination();
+      announceToScreenReader(`Showing ${rowsPerPage} users per page`);
     });
     
     // Previous/Next button handlers
@@ -424,7 +514,7 @@
     
     console.log('Pagination initialized successfully');
   }
-  // ============ END: PAGINATION AND SEARCH FUNCTIONALITY ============
+  // ============ END: PAGINATION, SEARCH, AND FILTER FUNCTIONALITY ============
   
   // Initialize event listeners when DOM is ready
   function initialize() {

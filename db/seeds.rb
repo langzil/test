@@ -34,10 +34,9 @@ def upsert_user!(email:, first_name:, last_name:, role_name:, uid: nil, avatar_u
 end
 
 def upsert_event!(attrs)
-  e = Event.find_or_initialize_by(event_name: attrs[:event_name])
-  e.assign_attributes(attrs)
-  e.save!
-  e
+  Event.find_or_create_by!(event_name: attrs[:event_name]) do |e|
+    e.assign_attributes(attrs.except(:event_name))
+  end
 end
 
 def check_in(user, event, at: Time.current - rand(1..72).hours)

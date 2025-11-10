@@ -36,12 +36,12 @@
         <div class="info-item">
           <span class="info-label">Phone</span>
           <!-- Phone Number with Edit Functionality -->
-          <div id="phone-display">
+          <div id="phone-display" class="phone-display-container">
             <span class="info-value" id="phone-value"><%= @user.phone_number.present? ? @user.phone_number : "Not provided" %></span>
-            <button id="edit-phone-btn" class="btn btn-sm btn-secondary">Edit</button>
+            <button id="edit-phone-btn" class="edit-phone-btn">Edit</button>
           </div>
           
-          <div id="phone-edit-form" style="display: none;">
+          <div id="phone-edit-form" class="phone-edit-form" style="display: none;">
             <%= form_with(url: update_phone_profile_path, method: :patch, local: true) do |f| %>
               <%= f.telephone_field :phone_number, 
                   value: @user.phone_number, 
@@ -49,10 +49,12 @@
                   pattern: "[0-9]{3}-[0-9]{3}-[0-9]{4}",
                   title: "Phone number must be in format ###-###-####",
                   maxlength: "12",
-                  class: "form-control",
+                  class: "phone-input-field",
                   id: "phone-input" %>
-              <%= f.submit "Save", class: "btn btn-sm btn-primary" %>
-              <button type="button" id="cancel-edit-btn" class="btn btn-sm btn-secondary">Cancel</button>
+              <div class="phone-edit-buttons">
+                <%= f.submit "Save", class: "save-phone-btn" %>
+                <button type="button" id="cancel-edit-btn" class="cancel-phone-btn">Cancel</button>
+              </div>
             <% end %>
           </div>
         </div>
@@ -113,7 +115,7 @@
   });
   
   document.getElementById('cancel-edit-btn').addEventListener('click', function() {
-    document.getElementById('phone-display').style.display = 'block';
+    document.getElementById('phone-display').style.display = 'flex';
     document.getElementById('phone-edit-form').style.display = 'none';
   });
   

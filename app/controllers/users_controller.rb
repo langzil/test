@@ -7,8 +7,8 @@ class UsersController < ApplicationController
   end
 
   def update_phone
-    @user = current_user 
-    
+    @user = current_user
+
     if @user.update(phone_number: params[:phone_number])
       flash[:notice] = "Phone number updated successfully."
       redirect_to user_profile_path
