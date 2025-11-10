@@ -34,10 +34,9 @@ def upsert_user!(email:, first_name:, last_name:, role_name:, uid: nil, avatar_u
 end
 
 def upsert_event!(attrs)
-  e = Event.find_or_initialize_by(event_name: attrs[:event_name])
-  e.assign_attributes(attrs)
-  e.save!
-  e
+  Event.find_or_create_by!(event_name: attrs[:event_name]) do |e|
+    e.assign_attributes(attrs.except(:event_name))
+  end
 end
 
 def check_in(user, event, at: Time.current - rand(1..72).hours)
@@ -52,7 +51,7 @@ core_users = [
   { email: "smlamothe@tamu.edu", first_name: "Sophie", last_name: "Lamothe", role_name: "Admin" },
   { email: "jane.doe@tamu.edu",  first_name: "Jane",   last_name: "Doe",     role_name: "Member" },
   { email: "john.smith@tamu.edu", first_name: "John",   last_name: "Smith",   role_name: "Member" },
-  { email: "maria.garcia@tamu.edu", first_name: "Maria", last_name: "Garcia", role_name: "Officer" },
+  { email: "maria.garcia@tamu.edu", first_name: "Maria", last_name: "Garcia", role_name: "Member" },
   { email: "zack.wilson@tamu.edu", first_name: "Zack",  last_name: "Wilson",  role_name: "Admin" }, # you can switch to Member to test non-admin
   { email: "zian.liang@tamu.edu", first_name: "Zian",  last_name: "Liang",  role_name: "Admin" }
 ]
@@ -80,14 +79,14 @@ role_test_users = [
 additional_users = [
   { email: "alex.johnson@tamu.edu", first_name: "Alex", last_name: "Johnson", role_name: "Member" },
   { email: "emily.brown@tamu.edu", first_name: "Emily", last_name: "Brown", role_name: "Member" },
-  { email: "michael.davis@tamu.edu", first_name: "Michael", last_name: "Davis", role_name: "Officer" },
+  { email: "michael.davis@tamu.edu", first_name: "Michael", last_name: "Davis", role_name: "Member" },
   { email: "sarah.miller@tamu.edu", first_name: "Sarah", last_name: "Miller", role_name: "Member" },
   { email: "david.wilson@tamu.edu", first_name: "David", last_name: "Wilson", role_name: "Member" },
   { email: "jessica.moore@tamu.edu", first_name: "Jessica", last_name: "Moore", role_name: "Member" },
   { email: "james.taylor@tamu.edu", first_name: "James", last_name: "Taylor", role_name: "Alumni" },
   { email: "jennifer.anderson@tamu.edu", first_name: "Jennifer", last_name: "Anderson", role_name: "Member" },
   { email: "robert.thomas@tamu.edu", first_name: "Robert", last_name: "Thomas", role_name: "Member" },
-  { email: "linda.jackson@tamu.edu", first_name: "Linda", last_name: "Jackson", role_name: "Officer" },
+  { email: "linda.jackson@tamu.edu", first_name: "Linda", last_name: "Jackson", role_name: "Member" },
   { email: "william.white@tamu.edu", first_name: "William", last_name: "White", role_name: "Member" },
   { email: "elizabeth.harris@tamu.edu", first_name: "Elizabeth", last_name: "Harris", role_name: "Member" },
   { email: "charles.martin@tamu.edu", first_name: "Charles", last_name: "Martin", role_name: "Member" },
@@ -96,7 +95,7 @@ additional_users = [
   { email: "nancy.martinez@tamu.edu", first_name: "Nancy", last_name: "Martinez", role_name: "Member" },
   { email: "paul.robinson@tamu.edu", first_name: "Paul", last_name: "Robinson", role_name: "Member" },
   { email: "karen.clark@tamu.edu", first_name: "Karen", last_name: "Clark", role_name: "Member" },
-  { email: "mark.rodriguez@tamu.edu", first_name: "Mark", last_name: "Rodriguez", role_name: "Officer" },
+  { email: "mark.rodriguez@tamu.edu", first_name: "Mark", last_name: "Rodriguez", role_name: "Member" },
   { email: "betty.lewis@tamu.edu", first_name: "Betty", last_name: "Lewis", role_name: "Member" },
   { email: "george.lee@tamu.edu", first_name: "George", last_name: "Lee", role_name: "Member" },
   { email: "helen.walker@tamu.edu", first_name: "Helen", last_name: "Walker", role_name: "Alumni" },

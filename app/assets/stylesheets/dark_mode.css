@@ -124,6 +124,100 @@
   word-break: break-word;
 }
 
+/* Phone Number Edit Functionality */
+.phone-display-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.edit-phone-btn {
+  padding: 6px 16px;
+  background-color: #1a73e8;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.edit-phone-btn:hover {
+  background-color: #155ab6;
+  transform: translateY(-1px);
+}
+
+.edit-phone-btn:active {
+  transform: translateY(0);
+}
+
+.edit-phone-btn:focus {
+  outline: 3px solid #1a73e8;
+  outline-offset: 2px;
+}
+
+.phone-edit-form {
+  margin-top: 8px;
+}
+
+.phone-input-field {
+  width: 100%;
+  padding: 10px;
+  font-size: 1rem;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  transition: border-color 0.2s;
+}
+
+.phone-input-field:focus {
+  border-color: #1a73e8;
+  outline: none;
+}
+
+.phone-edit-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.save-phone-btn,
+.cancel-phone-btn {
+  padding: 8px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.save-phone-btn {
+  background-color: #43a047;
+  color: white;
+}
+
+.save-phone-btn:hover {
+  background-color: #388e3c;
+  transform: translateY(-1px);
+}
+
+.cancel-phone-btn {
+  background-color: #757575;
+  color: white;
+}
+
+.cancel-phone-btn:hover {
+  background-color: #616161;
+  transform: translateY(-1px);
+}
+
+.save-phone-btn:active,
+.cancel-phone-btn:active {
+  transform: translateY(0);
+}
+
 /* Avatar Card */
 .avatar-card {
   display: flex;
@@ -280,6 +374,15 @@ a:focus {
 
   .points-value {
     font-size: 2.5rem;
+  }
+  
+  .phone-edit-buttons {
+    flex-direction: column;
+  }
+  
+  .save-phone-btn,
+  .cancel-phone-btn {
+    width: 100%;
   }
 }
 
@@ -513,4 +616,43 @@ a:focus {
 
 .dark-mode hr {
   border-color: #444;
+}
+
+/* Dark Mode - Phone Edit Button and Form */
+.dark-mode .edit-phone-btn {
+  background-color: #1976d2;
+}
+
+.dark-mode .edit-phone-btn:hover {
+  background-color: #1565c0;
+}
+
+.dark-mode .edit-phone-btn:focus {
+  outline-color: #64b5f6;
+}
+
+.dark-mode .phone-input-field {
+  background-color: #3a3a3a;
+  color: #e0e0e0;
+  border-color: #555;
+}
+
+.dark-mode .phone-input-field:focus {
+  border-color: #64b5f6;
+}
+
+.dark-mode .save-phone-btn {
+  background-color: #388e3c;
+}
+
+.dark-mode .save-phone-btn:hover {
+  background-color: #2e7d32;
+}
+
+.dark-mode .cancel-phone-btn {
+  background-color: #616161;
+}
+
+.dark-mode .cancel-phone-btn:hover {
+  background-color: #424242;
 }

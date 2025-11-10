@@ -48,7 +48,7 @@
     text-align: left; 
     padding: 10px 14px; 
     font-weight: 600; 
-    color: #1a1a1a; /* Improved contrast - was #333 */
+    color: #1a1a1a;
     background: #f6f6f6; 
   }
   .leader-table tbody td, .leader-table tbody th { 
@@ -82,10 +82,10 @@
   /* Improved highlight with multiple indicators */
   .highlight { 
     background: #e8f9e8;
-    border-left: 4px solid #2e7d32; /* Added border for non-color indicator */
+    border-left: 4px solid #2e7d32;
   }
   .highlight .leader-rank::after {
-    content: " ★"; /* Visual indicator beyond color */
+    content: " ★";
     color: #2e7d32;
     font-size: 14px;
     margin-left: 4px;
@@ -104,7 +104,7 @@
   .no-results {
     padding: 20px;
     text-align: center;
-    color: #595959; /* Improved contrast - was #666 */
+    color: #595959;
     font-size: 16px;
   }
   
@@ -119,7 +119,7 @@
   }
   
   .pagination-info {
-    color: #595959; /* Improved contrast - was #666 */
+    color: #595959;
     font-size: 14px;
   }
   
@@ -151,9 +151,9 @@
   }
   
   .pagination-btn:disabled {
-    opacity: 0.5; /* Improved from 0.4 for better visibility */
+    opacity: 0.5;
     cursor: not-allowed;
-    color: #6c6c6c; /* Added explicit color for disabled state */
+    color: #6c6c6c;
   }
   
   .page-numbers {
@@ -212,7 +212,7 @@
   
   .rows-per-page label {
     font-size: 14px;
-    color: #595959; /* Improved contrast - was #666 */
+    color: #595959;
   }
   
   .rows-per-page select {
@@ -265,9 +265,9 @@
         <tr class="<%= 'highlight' if current_user&.id == u.id %>" 
             data-name="<%= ([u.first_name, u.last_name].reject(&:blank?).join(' ').presence || u.email).downcase %>" 
             data-email="<%= u.email.downcase %>"
-            data-rank="<%= idx + 1 %>"
+            data-original-rank="<%= idx + 1 %>"
             <%= 'aria-label="Your row"'.html_safe if current_user&.id == u.id %>>
-          <td class="leader-rank"><%= idx + 1 %></td>
+          <td class="leader-rank" data-rank="<%= idx + 1 %>"><%= idx + 1 %></td>
 
           <!-- Make the name the row header for better navigation -->
           <th scope="row" class="leader-name">
@@ -317,8 +317,6 @@
   </div>
 </div>
 
-<!-- Replace ONLY the <script> section at the bottom of your index.html.erb with this -->
-
 <script>
 (function() {
   'use strict';
@@ -364,7 +362,7 @@
       const totalPages = Math.ceil(totalRows / rowsPerPage);
       
       // Show pagination if we have more rows than rowsPerPage
-      if (totalRows > rowsPerPage) {
+      if (totalRows > 0) {
         paginationContainer.style.display = 'flex';
         console.log('Pagination shown:', totalRows, 'rows,', totalPages, 'pages');
       } else {
@@ -410,19 +408,15 @@
       // Show/hide all rows first
       allRows.forEach(row => row.style.display = 'none');
       
-      // Show only current page rows
+      // Show only current page rows and KEEP their original rank numbers
       const startIndex = (currentPage - 1) * rowsPerPage;
       const endIndex = startIndex + rowsPerPage;
-      filteredRows.slice(startIndex, endIndex).forEach(row => {
-        row.style.display = '';
-      });
+      const rowsToShow = filteredRows.slice(startIndex, endIndex);
       
-      // Update rank numbers for displayed rows
-      filteredRows.forEach((row, index) => {
-        const rankCell = row.querySelector('.leader-rank');
-        if (rankCell) {
-          rankCell.textContent = index + 1;
-        }
+      // Display the rows with their ORIGINAL rankings preserved
+      rowsToShow.forEach(row => {
+        row.style.display = '';
+        // No rank modification - the original rank from the server is preserved
       });
     }
     
@@ -444,8 +438,10 @@
       searchTerm = searchTerm.toLowerCase().trim();
       
       if (searchTerm === '') {
+        // Show all rows with original rankings
         filteredRows = [...allRows];
       } else {
+        // Filter rows but KEEP original rankings
         filteredRows = allRows.filter(row => {
           const name = row.getAttribute('data-name') || '';
           const email = row.getAttribute('data-email') || '';

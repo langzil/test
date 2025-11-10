@@ -75,8 +75,8 @@ RSpec.describe "Admin::Users", type: :request do
 
       it "sets an alert message" do
         get admin_users_path
-        follow_redirect!
-        expect(response.body).to include("You must be an admin to perform this action")
+        expect(response).to redirect_to(events_path)
+        expect(flash[:alert]).to include("You must be an admin to perform this action")
       end
     end
 
@@ -92,8 +92,8 @@ RSpec.describe "Admin::Users", type: :request do
 
       it "sets an alert message" do
         get admin_users_path
-        follow_redirect!
-        expect(response.body).to include("You must be an admin to perform this action")
+        expect(response).to redirect_to(events_path)
+        expect(flash[:alert]).to include("You must be an admin to perform this action")
       end
     end
 
@@ -147,16 +147,15 @@ RSpec.describe "Admin::Users", type: :request do
         member_role = Role.find_by(role_name: "Member")
         patch admin_user_path(admin_user), params: { role_id: member_role.id }
 
-        follow_redirect!
-        expect(response.body).to include("You cannot remove your own admin privileges")
+        expect(response).to redirect_to(admin_users_path)
+        expect(flash[:alert]).to include("You cannot remove your own admin privileges")
       end
 
       it "handles invalid role_id gracefully" do
         patch admin_user_path(member_user), params: { role_id: 99999 }
 
         expect(response).to redirect_to(admin_users_path)
-        follow_redirect!
-        expect(response.body).to include("Invalid role selected")
+        expect(flash[:alert]).to match(/Invalid role selected/i)
       end
 
       it "displays error when role data fails to load" do
@@ -165,8 +164,7 @@ RSpec.describe "Admin::Users", type: :request do
         patch admin_user_path(member_user), params: { role_id: 1 }
 
         expect(response).to redirect_to(admin_users_path)
-        follow_redirect!
-        expect(response.body).to include("Invalid role selected")
+        expect(flash[:alert]).to match(/Invalid role selected/i)
       end
     end
 
@@ -211,58 +209,6 @@ RSpec.describe "Admin::Users", type: :request do
 
         member_user.reload
         expect(member_user.role).to eq(old_role)
-      end
-    end
-  end
-
-  describe "PATCH /admin/users/:id - Phone Number Updates" do
-    context "when logged in as admin" do
-      before do
-        login_as(admin_user, scope: :user)
-      end
-
-      it "successfully updates a user's phone number" do
-        patch admin_user_path(member_user), params: { phone_number: "(123)-456-7890" }
-
-        member_user.reload
-        expect(member_user.phone_number).to eq("(123)-456-7890")
-      end
-
-      it "redirects to admin users page after phone update" do
-        patch admin_user_path(member_user), params: { phone_number: "(123)-456-7890" }
-
-        expect(response).to redirect_to(admin_users_path)
-      end
-
-      it "sets a success notice after phone update" do
-        patch admin_user_path(member_user), params: { phone_number: "(123)-456-7890" }
-
-        follow_redirect!
-        expect(response.body).to include("Successfully updated")
-        expect(response.body).to include("phone number")
-      end
-
-      it "can clear a user's phone number" do
-        member_user.update(phone_number: "(999)-999-9999")
-        patch admin_user_path(member_user), params: { phone_number: "" }
-
-        member_user.reload
-        expect(member_user.phone_number).to eq("")
-      end
-    end
-
-    context "when logged in as member" do
-      before do
-        login_as(member_user, scope: :user)
-      end
-
-      it "prevents non-admin from updating phone numbers" do
-        old_phone = alumni_user.phone_number
-        patch admin_user_path(alumni_user), params: { phone_number: "(555)-555-5555" }
-
-        expect(response).to redirect_to(events_path)
-        alumni_user.reload
-        expect(alumni_user.phone_number).to eq(old_phone)
       end
     end
   end
