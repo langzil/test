@@ -69,8 +69,12 @@ RSpec.describe "Chatrooms routing", type: :routing do
       expect(put: "/chatrooms/1/messages/1").not_to be_routable
     end
 
-    it "does not route to messages#destroy" do
-      expect(delete: "/chatrooms/1/messages/1").not_to be_routable
+    it "routes to messages#destroy" do
+      expect(delete: "/chatrooms/1/messages/1").to route_to(
+        "messages#destroy",
+        chatroom_id: "1",
+        id: "1"
+      )
     end
   end
 end

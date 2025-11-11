@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_31_004626) do
+ActiveRecord::Schema[8.0].define(version: 2025_11_10_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -76,6 +76,17 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_31_004626) do
     t.boolean "is_public", default: false
   end
 
+  create_table "message_flags", force: :cascade do |t|
+    t.bigint "message_id", null: false
+    t.text "reason", null: false
+    t.datetime "flagged_at", null: false
+    t.bigint "reviewed_by"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["message_id"], name: "index_message_flags_on_message_id"
+    t.index ["reviewed_by"], name: "index_message_flags_on_reviewed_by"
+  end
+
   create_table "messages", force: :cascade do |t|
     t.bigint "chatroom_id", null: false
     t.bigint "user_id", null: false
@@ -112,6 +123,17 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_31_004626) do
     t.index ["user_id"], name: "index_user_stats_on_user_id"
   end
 
+  create_table "user_timeouts", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.datetime "timeout_start", null: false
+    t.datetime "timeout_end", null: false
+    t.bigint "issued_by", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["issued_by"], name: "index_user_timeouts_on_issued_by"
+    t.index ["user_id"], name: "index_user_timeouts_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.bigint "role_id", default: 5, null: false
     t.string "first_name"
@@ -140,9 +162,13 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_31_004626) do
   add_foreign_key "direct_chatroom_memberships", "chatrooms"
   add_foreign_key "direct_chatroom_memberships", "users", column: "user1_id"
   add_foreign_key "direct_chatroom_memberships", "users", column: "user2_id"
+  add_foreign_key "message_flags", "messages"
+  add_foreign_key "message_flags", "users", column: "reviewed_by"
   add_foreign_key "messages", "chatrooms"
   add_foreign_key "messages", "users"
   add_foreign_key "notifications", "roles"
   add_foreign_key "user_stats", "users"
+  add_foreign_key "user_timeouts", "users"
+  add_foreign_key "user_timeouts", "users", column: "issued_by"
   add_foreign_key "users", "roles"
 end
