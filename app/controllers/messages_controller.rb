@@ -134,7 +134,7 @@ class MessagesController < ApplicationController
       [ message.chatroom, :messages ],
       target: dom_id(message.chatroom, :messages),
       partial: "messages/message",
-      locals: { message: message, current_user: nil }
+      locals: { message: message }
     )
   end
 end

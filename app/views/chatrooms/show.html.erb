@@ -274,7 +274,8 @@
   }
 </style>
 
-<div class="chatroom-container">
+<!-- Store current user ID for client-side message styling -->
+<div class="chatroom-container" data-current-user-id="<%= current_user&.id %>" data-current-user-admin="<%= current_user&.admin? %>">
   <!-- Fixed Header -->
   <div class="chatroom-header">
     <div class="chatroom-header-left">
@@ -316,6 +317,9 @@
 <script>
   document.addEventListener('turbo:load', () => {
     const messagesContainer = document.querySelector('.messages-container');
+    const chatroomContainer = document.querySelector('.chatroom-container');
+    const currentUserId = chatroomContainer?.dataset.currentUserId;
+    const isAdmin = chatroomContainer?.dataset.currentUserAdmin === 'true';
     
     function scrollToBottom() {
       if (messagesContainer) {
@@ -323,11 +327,65 @@
       }
     }
     
-    // Scroll on load
+    // Function to apply correct styling to messages
+    function styleMessages() {
+      const messages = document.querySelectorAll('.message-wrapper');
+      
+      messages.forEach(message => {
+        const messageUserId = message.dataset.messageUserId;
+        const isOwnMessage = currentUserId && messageUserId === currentUserId;
+        
+        // Update wrapper classes
+        message.classList.remove('message-incoming', 'message-outgoing');
+        message.classList.add(isOwnMessage ? 'message-outgoing' : 'message-incoming');
+        
+        // Update bubble classes
+        const bubble = message.querySelector('.message-bubble');
+        if (bubble) {
+          bubble.classList.remove('bubble-incoming', 'bubble-outgoing');
+          bubble.classList.add(isOwnMessage ? 'bubble-outgoing' : 'bubble-incoming');
+        }
+        
+        // Show/hide sender name
+        const sender = message.querySelector('.message-sender');
+        if (sender) {
+          sender.style.display = isOwnMessage ? 'none' : 'block';
+        }
+        
+        // Handle action buttons visibility
+        const actions = message.querySelector('.message-actions');
+        if (actions && currentUserId) {
+          const deleteBtn = actions.querySelector('.delete-action');
+          const flagBtn = actions.querySelector('.flag-action');
+          
+          // Show delete button if own message or admin
+          if (deleteBtn) {
+            deleteBtn.style.display = (isOwnMessage || isAdmin) ? 'flex' : 'none';
+          }
+          
+          // Show flag button if not own message and not admin
+          if (flagBtn) {
+            flagBtn.style.display = (!isOwnMessage && !isAdmin) ? 'flex' : 'none';
+          }
+          
+          // Hide actions container if no buttons visible
+          const visibleButtons = Array.from(actions.querySelectorAll('.action-button'))
+            .filter(btn => btn.style.display !== 'none');
+          actions.style.display = visibleButtons.length > 0 ? 'flex' : 'none';
+        }
+      });
+    }
+    
+    // Apply styling on load
+    styleMessages();
     scrollToBottom();
     
-    // Watch for new messages
-    const observer = new MutationObserver(scrollToBottom);
+    // Watch for new messages and restyle them
+    const observer = new MutationObserver(() => {
+      styleMessages();
+      scrollToBottom();
+    });
+    
     const messagesDiv = document.querySelector('#<%= dom_id(@chatroom, :messages) %>');
     
     if (messagesDiv) {
