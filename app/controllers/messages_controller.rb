@@ -61,9 +61,8 @@ class MessagesController < ApplicationController
       return
     end
 
-    # Check if user already flagged this message
-    existing_flag = @message.message_flags.find_by(message_id: @message.id)
-    if existing_flag
+    # Check if message is already flagged
+    if @message.flagged?
       redirect_to chatroom_path(@chatroom), alert: "This message has already been flagged."
       return
     end

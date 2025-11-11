@@ -119,7 +119,8 @@ RSpec.describe "Messages", type: :request do
 
         expect(response).to have_http_status(:redirect)
         follow_redirect!
-        expect(response.body).to include("don't have permission")
+        # Match both regular and HTML-encoded apostrophe
+        expect(response.body).to match(/don["'']t have permission|don&#39;t have permission/)
       end
     end
   end

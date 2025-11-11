@@ -94,3 +94,6 @@ gem "redis", "~> 5.0"
 
 # hosting on Heroku
 gem "cssbundling-rails"
+
+# Pagination
+gem "kaminari"
