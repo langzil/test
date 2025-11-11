@@ -346,10 +346,10 @@
           bubble.classList.add(isOwnMessage ? 'bubble-outgoing' : 'bubble-incoming');
         }
         
-        // Show/hide sender name
+        // Show sender name
         const sender = message.querySelector('.message-sender');
         if (sender) {
-          sender.style.display = isOwnMessage ? 'none' : 'block';
+          sender.style.display = 'block';
         }
         
         // Handle action buttons visibility
