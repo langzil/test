@@ -92,6 +92,8 @@ jobs:
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
+          DATABASE_USER: postgres
+          DATABASE_PASSWORD: postgres
         run: bin/rails db:test:prepare
 
       - name: Precompile assets
@@ -103,6 +105,8 @@ jobs:
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
+          DATABASE_USER: postgres
+          DATABASE_PASSWORD: postgres
         run: bundle exec rspec
 
       - name: Upload coverage results
