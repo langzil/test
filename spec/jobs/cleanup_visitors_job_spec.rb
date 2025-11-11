@@ -39,9 +39,10 @@ RSpec.describe CleanupVisitorsJob, type: :job do
       end
 
       it 'logs the cleanup action' do
-        expect(Rails.logger).to receive(:info).with(/Deleting 2 visitor account\(s\)/)
-        expect(Rails.logger).to receive(:info).with(/Successfully deleted 2 visitor account\(s\)/)
+        allow(Rails.logger).to receive(:info)
         CleanupVisitorsJob.perform_now
+        expect(Rails.logger).to have_received(:info).with(/Deleting 2 visitor account\(s\)/)
+        expect(Rails.logger).to have_received(:info).with(/Successfully deleted 2 visitor account\(s\)/)
       end
     end
 
@@ -67,8 +68,9 @@ RSpec.describe CleanupVisitorsJob, type: :job do
       end
 
       it 'logs that no cleanup was needed' do
-        expect(Rails.logger).to receive(:info).with(/No visitor accounts to clean up/)
+        allow(Rails.logger).to receive(:info)
         CleanupVisitorsJob.perform_now
+        expect(Rails.logger).to have_received(:info).with(/No visitor accounts to clean up/)
       end
     end
 
@@ -164,8 +166,9 @@ RSpec.describe CleanupVisitorsJob, type: :job do
       end
 
       it 'logs that no cleanup was needed' do
-        expect(Rails.logger).to receive(:info).with(/No visitor accounts to clean up/)
+        allow(Rails.logger).to receive(:info)
         CleanupVisitorsJob.perform_now
+        expect(Rails.logger).to have_received(:info).with(/No visitor accounts to clean up/)
       end
     end
 
@@ -185,10 +188,12 @@ RSpec.describe CleanupVisitorsJob, type: :job do
         # Create an attendance record for the visitor
         event = Event.create!(
           event_name: 'Test Event',
-          event_date: Date.today,
-          start_time: Time.current,
-          end_time: 1.hour.from_now,
+          event_location: 'Test Location',
+          event_info: 'Test event information',
+          event_start: Time.current,
+          event_finish: 1.hour.from_now,
           event_type: 'Meeting',
+          event_points: 10,
           is_public: true
         )
         Attendance.create!(user: visitor_with_data, event: event)
