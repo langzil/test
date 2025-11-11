@@ -3,22 +3,12 @@ class Admin::UsersController < ApplicationController
 
   def index
     @users = User.includes(:role).order(:last_name, :first_name)
-    @roles = Role.all.order(:role_name)
+    @roles = Role.where.not(role_name: "Officer").order(:role_name)
   end
 
   def update
     @user = User.find(params[:id])
     old_role = @user.role
-
-    # Handle phone number update
-    if params.key?(:phone_number)
-      if @user.update(phone_number: params[:phone_number])
-        redirect_to admin_users_path, notice: "Successfully updated #{@user.full_name}'s phone number."
-      else
-        redirect_to admin_users_path, alert: "Failed to update phone number."
-      end
-      return
-    end
 
     # Handle role update
     begin

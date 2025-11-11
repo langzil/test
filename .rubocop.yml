@@ -56,3 +56,7 @@ Naming/MethodName:
   EnforcedStyle: snake_case
 Naming/ClassAndModuleCamelCase:
   Enabled: true
+
+# Relax enforcement of single vs double quotes to allow for flexibility.
+Style/StringLiterals:
+  Enabled: false

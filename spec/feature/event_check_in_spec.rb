@@ -76,12 +76,12 @@ RSpec.describe 'Event Check-in Feature', type: :feature do
     visit events_path
 
     # Active event should show check-in button
-    within("tr", text: "Active Event") do
+    within("article.event-card", text: "Active Event") do
       expect(page).to have_button("Check In")
     end
 
     # Future event should NOT show check-in button
-    within("tr", text: "Future Event") do
+    within("article.event-card", text: "Future Event") do
       expect(page).not_to have_button("Check In")
     end
   end
@@ -164,13 +164,18 @@ RSpec.describe 'Event Check-in Feature', type: :feature do
 
     visit events_path
 
-    within("tr", text: "Public Meeting") do
+    within("article.event-card", text: "Public Meeting") do
+      expect(page).to have_button("Check In")
       click_button "Check In"
+      # Layout uses toast; assert visible state instead of flash text:
+      expect(page).to have_content("✓ Checked In")
+      expect(page).not_to have_button("Check In")
     end
 
-    expect(page).to have_content("Successfully checked in to Public Meeting!")
-    expect(Attendance.where(user: @member, event: event).exists?).to be true
+    # DB invariant
+    expect(Attendance.where(user: @member, event: event).count).to eq(1)
   end
+
 
   it 'prevents member from checking in twice to same event' do
     login_member!
@@ -187,17 +192,23 @@ RSpec.describe 'Event Check-in Feature', type: :feature do
       is_public: true
     )
 
-    # First check-in
     visit events_path
-    click_button "Check In"
-    expect(page).to have_content("Successfully checked in")
+    within("article.event-card", text: "Single Check-in Event") do
+      expect {
+        click_button "Check In"
+      }.to change { Attendance.where(user: @member, event: event).count }.by(1)
 
-    # Try to check in again
-    visit events_path
-    within("tr", text: "Single Check-in Event") do
       expect(page).to have_content("✓ Checked In")
       expect(page).not_to have_button("Check In")
     end
+
+    # Reload page and ensure the UI still blocks a second check-in
+    visit events_path
+    within("article.event-card", text: "Single Check-in Event") do
+      expect(page).to have_content("✓ Checked In")
+      expect(page).not_to have_button("Check In")
+    end
+    expect(Attendance.where(user: @member, event: event).count).to eq(1)
   end
 
   it 'allows member to check in to public event' do
@@ -216,7 +227,7 @@ RSpec.describe 'Event Check-in Feature', type: :feature do
     )
 
     visit events_path
-    within("tr", text: "Public Event") do
+    within("article.event-card", text: "Public Event") do
       expect(page).to have_button("Check In")
     end
   end
@@ -237,7 +248,7 @@ RSpec.describe 'Event Check-in Feature', type: :feature do
     )
 
     visit events_path
-    within("tr", text: "Private Event") do
+    within("article.event-card", text: "Private Event") do
       expect(page).to have_button("Check In")
     end
   end
@@ -270,10 +281,10 @@ RSpec.describe 'Event Check-in Feature', type: :feature do
     )
 
     visit events_path
-    within("tr", text: "Public Event") do
+    within("article.event-card", text: "Public Event") do
       expect(page).to have_button("Check In")
     end
-    within("tr", text: "Social Event") do
+    within("article.event-card", text: "Social Event") do
       expect(page).not_to have_button("Check In")
     end
   end
@@ -307,11 +318,11 @@ RSpec.describe 'Event Check-in Feature', type: :feature do
 
     visit events_path
 
-    within("tr", text: "Public for Admin") do
+    within("article.event-card", text: "Public for Admin") do
       expect(page).to have_button("Check In")
     end
 
-    within("tr", text: "Private for Admin") do
+    within("article.event-card", text: "Private for Admin") do
       expect(page).to have_button("Check In")
     end
   end
@@ -346,60 +357,67 @@ RSpec.describe 'Event Check-in Feature', type: :feature do
   end
 
 
-  it 'ensures member can only check in once per event' do
-    login_member!
+it 'ensures member can only check in once per event' do
+  login_member!
 
-    event = Event.create!(
-      event_name: "Single Entry Event",
-      event_location: "MSC 115",
-      event_info: "One entry only",
-      event_type: "General meeting",
-      event_start: 1.hour.ago,
-      event_finish: 1.hour.from_now,
-      speaker_name: "N/A",
-      event_points: 5,
-      is_public: true
-    )
+  event = Event.create!(
+    event_name: "Single Entry Event",
+    event_location: "MSC 115",
+    event_info: "One entry only",
+    event_type: "General meeting",
+    event_start: 1.hour.ago,
+    event_finish: 1.hour.from_now,
+    speaker_name: "N/A",
+    event_points: 5,
+    is_public: true
+  )
 
-    # Check in successfully
-    visit events_path
-    click_button "Check In"
-    expect(page).to have_content("Successfully checked in")
+  visit events_path
+  within("article.event-card", text: "Single Entry Event") do
+    expect {
+      click_button "Check In"
+    }.to change { Attendance.where(user: @member, event: event).count }.by(1)
 
-    # Verify only one attendance record exists
-    expect(Attendance.where(user: @member, event: event).count).to eq(1)
-
-    # Button should not appear anymore
-    visit events_path
-    within("tr", text: "Single Entry Event") do
-      expect(page).not_to have_button("Check In")
-      expect(page).to have_content("✓ Checked In")
-    end
+    expect(page).to have_content("✓ Checked In")
+    expect(page).not_to have_button("Check In")
   end
 
-  # test for point incrementing when checking in
-
-  it 'increments user total_points correctly when checking in' do
-    login_member!
-
-    event = Event.create!(
-      event_name: "Points Event",
-      event_location: "MSC 101",
-      event_info: "Earn points",
-      event_type: "General meeting",
-      event_start: 1.hour.ago,
-      event_finish: 1.hour.from_now,
-      speaker_name: "N/A",
-      event_points: 10,
-      is_public: true
-    )
-
-    expect(@member.total_points).to eq(0)
-
-    visit events_path
-    click_button "Check In"
-
-    @member.reload
-    expect(@member.total_points).to eq(10)
+  # Still only one record after refresh, and button remains hidden
+  visit events_path
+  within("article.event-card", text: "Single Entry Event") do
+    expect(page).to have_content("✓ Checked In")
+    expect(page).not_to have_button("Check In")
   end
+  expect(Attendance.where(user: @member, event: event).count).to eq(1)
+end
+
+
+# test for point incrementing when checking in
+
+it 'increments user total_points correctly when checking in' do
+  login_member!
+
+  event = Event.create!(
+    event_name: "Points Event",
+    event_location: "MSC 101",
+    event_info: "Earn points",
+    event_type: "General meeting",
+    event_start: 1.hour.ago,
+    event_finish: 1.hour.from_now,
+    speaker_name: "N/A",
+    event_points: 10,
+    is_public: true
+  )
+
+  expect(@member.total_points).to eq(0)
+
+  visit events_path
+  within("article.event-card", text: "Points Event") do
+    click_button "Check In"
+    expect(page).to have_content("✓ Checked In")
+  end
+
+  @member.reload
+  expect(@member.total_points).to eq(10)
+end
 end

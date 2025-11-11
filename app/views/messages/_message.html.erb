@@ -1,4 +1,59 @@
-<div class="message border-b py-1">
-  <strong><%= message.user.full_name %>:</strong>
-  <%= message.message_context %>
+<%
+  # Handle broadcast context where current_user might not be available
+  current_user_id = local_assigns[:current_user]&.id || (defined?(current_user) ? current_user&.id : nil)
+  is_own_message = current_user_id == message.user_id
+  is_admin = local_assigns[:current_user]&.admin? || (defined?(current_user) && current_user&.admin?) || false
+  can_delete = is_own_message || is_admin
+  can_flag = !is_own_message && !is_admin && current_user_id.present?
+%>
+
+<div id="<%= dom_id(message) %>"
+     class="message-wrapper <%= is_own_message ? 'message-outgoing' : 'message-incoming' %>"
+     data-message-user-id="<%= message.user_id %>">
+  <div class="message-bubble-container">
+    <% unless is_own_message %>
+      <div class="message-sender"><%= message.user.full_name %></div>
+    <% end %>
+
+    <div class="message-bubble <%= is_own_message ? 'bubble-outgoing' : 'bubble-incoming' %> <%= 'flagged-message' if message.flagged? %>">
+      <div class="message-content"><%= message.message_context %></div>
+
+      <div class="message-meta">
+        <span class="message-time"><%= message.created_at.strftime('%I:%M %p') %></span>
+        <% if message.flagged? && is_admin %>
+          <span class="flag-indicator">🚩 Flagged</span>
+        <% end %>
+      </div>
+    </div>
+
+    <% if current_user_id.present? %>
+      <div class="message-actions">
+        <% if can_delete %>
+          <%= button_to chatroom_message_path(message.chatroom, message),
+                        method: :delete,
+                        data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to delete this message?' },
+                        class: 'action-button delete-action',
+                        title: 'Delete message' do %>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          <% end %>
+        <% end %>
+
+        <% if can_flag %>
+          <%= button_to flag_chatroom_message_path(message.chatroom, message),
+                        method: :post,
+                        data: { turbo_confirm: 'Are you sure you want to flag this message as inappropriate?' },
+                        class: 'action-button flag-action',
+                        title: 'Flag message' do %>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+              <line x1="4" y1="22" x2="4" y2="15"></line>
+            </svg>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
 </div>

@@ -1,6 +1,7 @@
 class Message < ApplicationRecord
   belongs_to :chatroom
   belongs_to :user
+  has_many :message_flags, dependent: :destroy
 
   validates :chatroom_id, presence: true
   validates :user_id, presence: true
@@ -9,21 +10,17 @@ class Message < ApplicationRecord
   scope :recent, -> { order(created_at: :desc) }
   scope :oldest_first, -> { order(created_at: :asc) }
   scope :expired, -> { where("created_at < ?", 365.days.ago) }
+  scope :flagged, -> { joins(:message_flags).distinct }
 
   def sender_name
     user.full_name
   end
 
-  after_create_commit -> {
-    broadcast_append_to [ chatroom, :messages ], target: "#{ActionView::RecordIdentifier.dom_id(chatroom, :messages)}", partial: "messages/message", locals: { message: self }
-  }
+  def flagged?
+    message_flags.any?
+  end
 
-  private
-
-  def render_message
-    ApplicationController.renderer.render(
-      partial: "messages/message",
-      locals: { message: self }
-    )
+  def pending_flags_count
+    message_flags.pending_review.count
   end
 end

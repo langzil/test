@@ -1,7 +1,7 @@
 class Event < ApplicationRecord
   EVENT_TYPES = [ "Speaker Event", "General meeting", "Social" ].freeze
 
-  has_many :attendances
+  has_many :attendances, dependent: :destroy
   has_many :users, through: :attendances
 
   # Required fields

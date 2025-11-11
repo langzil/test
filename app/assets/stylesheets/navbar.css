@@ -1,4 +1,4 @@
-/* Sidebar Navigation Styles */
+/* Sidebar Navigation Styles - Improved Design with WCAG Compliance */
 
 * {
   margin: 0;
@@ -7,7 +7,7 @@
 }
 
 body {
-  font-family: Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   height: 100vh;
   overflow: hidden;
 }
@@ -19,9 +19,9 @@ body {
 
 /* Sidebar Styles */
 .sidebar {
-  width: 250px;
-  background-color: #f2f2f2;
-  color: #333;
+  width: 280px;
+  background: linear-gradient(180deg, #1e3a8a 0%, #1e40af 100%);
+  color: #ffffff;
   display: flex;
   flex-direction: column;
   position: fixed;
@@ -29,97 +29,190 @@ body {
   top: 0;
   height: 100vh;
   overflow-y: auto;
-  border-right: 1px solid #ddd;
+  box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
 }
 
+/* Custom Scrollbar for Sidebar */
+.sidebar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* Sidebar Header */
 .sidebar-header {
-  padding: 20px;
-  background-color: #e0e0e0;
-  border-bottom: 1px solid #ddd;
+  padding: 28px 24px;
+  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
 }
 
 .sidebar-header h2 {
-  font-size: 1.5rem;
-  color: #333;
-  font-weight: bold;
+  font-size: 1.35rem;
+  color: #ffffff;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.3px;
+  text-align: center;
 }
 
+/* Navigation Menu */
 .nav-menu {
   list-style: none;
   flex: 1;
-  padding: 20px 0;
+  padding: 16px 12px;
 }
 
 .nav-item {
-  margin: 5px 0;
+  margin: 4px 0;
 }
 
+/* Navigation Links */
 .nav-link {
   display: flex;
   align-items: center;
-  padding: 12px 20px;
-  color: #1a73e8;
+  padding: 14px 16px;
+  color: #e0e7ff;
   text-decoration: none;
-  transition: background-color 0.3s, padding-left 0.3s;
+  border-radius: 10px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  font-weight: 500;
+  letter-spacing: 0.2px;
 }
 
+/* Hover Effect */
 .nav-link:hover {
-  background-color: #e0f7fa;
-  padding-left: 25px;
-  text-decoration: underline;
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  transform: translateX(4px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
+/* Focus State for Keyboard Navigation - WCAG Compliant */
+.nav-link:focus {
+  outline: 3px solid #fbbf24;
+  outline-offset: 2px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+/* Active State */
 .nav-link.active {
-  background-color: #1a73e8;
-  color: white;
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
 }
 
+.nav-link.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 70%;
+  background: #fbbf24;
+  border-radius: 0 4px 4px 0;
+}
+
+/* Navigation Icons */
 .nav-icon {
-  font-size: 1.2rem;
-  margin-right: 12px;
-  min-width: 24px;
+  font-size: 1.4rem;
+  margin-right: 14px;
+  min-width: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s ease;
 }
 
+.nav-link:hover .nav-icon {
+  transform: scale(1.1);
+}
+
+/* Navigation Text */
 .nav-text {
-  font-size: 1rem;
+  font-size: 1.05rem;
+  line-height: 1.4;
 }
 
+/* Sidebar Footer */
 .sidebar-footer {
-  padding: 20px;
-  border-top: 1px solid #ddd;
-  background-color: #e0e0e0;
+  padding: 16px 12px 20px;
+  border-top: 2px solid rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.15);
 }
 
 .sidebar-footer .nav-link {
-  color: #e53935;
+  color: #fecaca;
+  font-weight: 600;
 }
 
 .sidebar-footer .nav-link:hover {
-  background-color: #ffebee;
+  background: rgba(220, 38, 38, 0.2);
+  color: #ffffff;
+}
+
+.sidebar-footer .nav-link:focus {
+  outline: 3px solid #fbbf24;
+  outline-offset: 2px;
 }
 
 /* Main Content Styles */
 .main-content {
-  margin-left: 250px;
+  margin-left: 280px;
   flex: 1;
-  padding: 30px;
+  padding: 32px;
   overflow-y: auto;
-  background-color: white;
+  background-color: #f9fafb;
   height: 100vh;
 }
 
 .main-content-full {
   flex: 1;
-  padding: 30px;
+  padding: 32px;
   overflow-y: auto;
-  background-color: white;
+  background-color: #f9fafb;
   height: 100vh;
 }
 
-/* Responsive Design */
+/* Responsive Design for Tablets */
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 240px;
+  }
+  
+  .main-content {
+    margin-left: 240px;
+  }
+  
+  .sidebar-header h2 {
+    font-size: 1.2rem;
+  }
+  
+  .nav-text {
+    font-size: 0.95rem;
+  }
+}
+
+/* Responsive Design for Mobile - Icon-only Mode */
 @media (max-width: 768px) {
   .sidebar {
-    width: 70px;
+    width: 80px;
   }
   
   .nav-text {
@@ -127,31 +220,168 @@ body {
   }
   
   .sidebar-header h2 {
-    font-size: 1rem;
-    text-align: center;
+    font-size: 0.85rem;
+    line-height: 1.3;
+    word-break: break-word;
   }
   
   .nav-link {
     justify-content: center;
-    padding: 12px 10px;
+    padding: 16px 8px;
   }
   
   .nav-icon {
     margin-right: 0;
+    font-size: 1.5rem;
+  }
+  
+  .main-content {
+    margin-left: 80px;
+    padding: 20px;
+  }
+  
+  .nav-link.active::before {
+    width: 3px;
+  }
+  
+  /* Tooltip for mobile - shows text on hover/focus */
+  .nav-link {
+    position: relative;
+  }
+  
+  .nav-link::after {
+    content: attr(aria-label);
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #1f2937;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    opacity: 0;
+    pointer-events: none;
+    margin-left: 8px;
+    transition: opacity 0.2s ease;
+    z-index: 1000;
+  }
+  
+  .nav-link:hover::after,
+  .nav-link:focus::after {
+    opacity: 1;
+  }
+}
+
+/* Extra Small Mobile Devices */
+@media (max-width: 480px) {
+  .sidebar {
+    width: 70px;
   }
   
   .main-content {
     margin-left: 70px;
+    padding: 16px;
+  }
+  
+  .sidebar-header {
+    padding: 20px 12px;
+  }
+  
+  .sidebar-header h2 {
+    font-size: 0.75rem;
+  }
+  
+  .nav-icon {
+    font-size: 1.3rem;
   }
 }
 
-@media (max-width: 480px) {
+/* Dark Mode Enhancements */
+.dark-mode .sidebar {
+  background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.4);
+}
+
+.dark-mode .sidebar-header {
+  background: rgba(0, 0, 0, 0.3);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark-mode .nav-link {
+  color: #cbd5e1;
+}
+
+.dark-mode .nav-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f1f5f9;
+}
+
+.dark-mode .nav-link:focus {
+  outline-color: #60a5fa;
+}
+
+.dark-mode .nav-link.active {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.5);
+}
+
+.dark-mode .nav-link.active::before {
+  background: #60a5fa;
+}
+
+.dark-mode .sidebar-footer {
+  background: rgba(0, 0, 0, 0.25);
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark-mode .sidebar-footer .nav-link {
+  color: #fca5a5;
+}
+
+.dark-mode .sidebar-footer .nav-link:hover {
+  background: rgba(185, 28, 28, 0.2);
+}
+
+.dark-mode .main-content {
+  background-color: #1a1a1a;
+}
+
+/* Accessibility: Reduce Motion for Users with Vestibular Disorders */
+@media (prefers-reduced-motion: reduce) {
+  .nav-link,
+  .nav-icon {
+    transition: none;
+  }
+  
+  .nav-link:hover {
+    transform: none;
+  }
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
   .sidebar {
-    width: 60px;
+    border-right: 3px solid currentColor;
+  }
+  
+  .nav-link:focus {
+    outline-width: 4px;
+  }
+  
+  .nav-link.active {
+    border: 2px solid currentColor;
+  }
+}
+
+/* Print Styles - Hide Sidebar */
+@media print {
+  .sidebar {
+    display: none;
   }
   
   .main-content {
-    margin-left: 60px;
-    padding: 15px;
+    margin-left: 0;
   }
 }
