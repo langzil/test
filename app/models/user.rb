@@ -2,11 +2,9 @@ class User < ApplicationRecord
   devise :omniauthable, :timeoutable, omniauth_providers: [ :google_oauth2 ]
 
   belongs_to :role
-  has_many :attendances
+  has_many :attendances, dependent: :destroy
   has_many :events, through: :attendances
-  has_many :messages
-  has_many :chatroom_memberships
-  has_many :chatrooms, through: :chatroom_memberships
+  has_many :messages, dependent: :destroy
 
   validates :email, presence: true, uniqueness: true
   validates :first_name, presence: true
