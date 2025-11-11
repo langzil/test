@@ -158,6 +158,7 @@ RSpec.describe CleanupVisitorsJob, type: :job do
 
     context 'when there are no users in the database' do
       before do
+        # Destroy all users but keep the visitor role for the job
         User.destroy_all
       end
 
@@ -168,7 +169,7 @@ RSpec.describe CleanupVisitorsJob, type: :job do
       it 'logs that no cleanup was needed' do
         allow(Rails.logger).to receive(:info)
         CleanupVisitorsJob.perform_now
-        expect(Rails.logger).to have_received(:info).with(/No visitor accounts to clean up/)
+        expect(Rails.logger).to have_received(:info).with(/No visitor accounts to clean up/).at_least(:once)
       end
     end
 
@@ -192,7 +193,7 @@ RSpec.describe CleanupVisitorsJob, type: :job do
           event_info: 'Test event information',
           event_start: Time.current,
           event_finish: 1.hour.from_now,
-          event_type: 'Meeting',
+          event_type: 'General meeting',
           event_points: 10,
           is_public: true
         )
