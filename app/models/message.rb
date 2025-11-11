@@ -8,8 +8,24 @@ class Message < ApplicationRecord
 
   scope :recent, -> { order(created_at: :desc) }
   scope :oldest_first, -> { order(created_at: :asc) }
+  scope :expired, -> { where("created_at < ?", 365.days.ago) }
 
   def sender_name
     user.full_name
+  end
+
+  after_create_commit do
+    broadcast_append_to(
+      [ chatroom, :messages ],
+      target: dom_id(chatroom, :messages),
+      partial: "messages/message",
+      locals: { message: self }
+    )
+  end
+
+  private
+
+  def dom_id(record, prefix = nil)
+    ActionView::RecordIdentifier.dom_id(record, prefix)
   end
 end

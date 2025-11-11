@@ -7,7 +7,7 @@ class EventsController < ApplicationController
     current_events_query = Event.where("event_finish >= ?", Time.current).order(:event_finish)
     past_events_query = Event.where("event_finish < ?", Time.current).order(event_finish: :desc)
 
-    if current_user && (current_user.role.role_name == "Admin" || current_user.role.role_name == "Member" || current_user.role.role_name == "Alumni")
+    if current_user && current_user.role && (current_user.role.role_name == "Admin" || current_user.role.role_name == "Member" || current_user.role.role_name == "Alumni")
       @current_events = current_events_query
       @past_events = past_events_query
     else

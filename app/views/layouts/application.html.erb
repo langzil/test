@@ -1,91 +1,230 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>GoogleOauthDevise</title>
+    <title><%= content_for?(:title) ? yield(:title) : "Young Americans for Freedom" %></title>
+
+    <%= favicon_link_tag asset_path('yaf_logo.png') %>
 
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <%= action_cable_meta_tag %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "events",  "data-turbo-track": "reload" %>
-    <%= stylesheet_link_tag "navbar",  "data-turbo-track": "reload" %>  
+    <%= stylesheet_link_tag "navbar",  "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "dark_mode", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "help", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "users", "data-turbo-track": "reload" %>
     
-    <%= javascript_importmap_tags %>
-
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
 
     <style>
       .flash__alert { color: red; }
       .flash__notice { color: blue; }
       .flash__success { color: green; }
     </style>
+
+    <script>
+      (function() {
+        const darkMode = localStorage.getItem('darkMode');
+        if (darkMode === 'enabled') {
+          document.documentElement.classList.add('dark-mode');
+        }
+      })();
+    </script>
   </head>
 
   <body>
-    <div class="app-container">
-      <!-- Left Sidebar Navigation -->
-      <nav class="sidebar">
-        <div class="sidebar-header">
-          <h2>Young Americans for Freedom</h2>
-        </div>
-        
-        <ul class="nav-menu">
-          <li class="nav-item">
-            <%= link_to events_path, class: "nav-link" do %>
-              <span class="nav-icon">📅</span>
-              <span class="nav-text">Events</span>
-            <% end %>
-          </li>
+    <% if user_signed_in? %>
+      <!-- Layout with Sidebar (for logged-in users) -->
+      <div class="app-container">
+        <!-- Left Sidebar Navigation -->
+        <nav class="sidebar" role="navigation" aria-label="Main navigation">
+          <div class="sidebar-header">
+            <h2>Young Americans for Freedom</h2>
+          </div>
           
-          <li class="nav-item">
-            <%= link_to "#", class: "nav-link" do %>
-              <span class="nav-icon">💬</span>
-              <span class="nav-text">Chatrooms</span>
-            <% end %>
-          </li>
-          
-          <li class="nav-item">
-            <%= link_to user_profile_path, class: "nav-link" do %>
-              <span class="nav-icon">👤</span>
-              <span class="nav-text">Profile</span>
-            <% end %>
-          </li>
-          
-          <% if user_signed_in? && current_user&.role&.role_name == "Admin" %>
+          <ul class="nav-menu" role="list">
             <li class="nav-item">
-              <%= link_to admin_attendances_path, class: "nav-link" do %>
-                <span class="nav-icon">✅</span>
-                <span class="nav-text">Attendance</span>
+              <%= link_to events_path, class: "nav-link", aria: { label: "Events page" } do %>
+                <span class="nav-icon" aria-hidden="true">📅</span>
+                <span class="nav-text">Events</span>
               <% end %>
             </li>
-
+            
             <li class="nav-item">
-              <%= link_to admin_users_path, class: "nav-link" do %>
-                <span class="nav-icon">👥</span>
-                <span class="nav-text">Manage Users</span>
+              <%= link_to chatrooms_path, class: "nav-link", aria: { label: "Chatrooms page" } do %>
+                <span class="nav-icon" aria-hidden="true">💬</span>
+                <span class="nav-text">Chatrooms</span>
               <% end %>
             </li>
-          <% end %>
-        </ul>
+            
+            <li class="nav-item">
+              <%= link_to user_profile_path, class: "nav-link", aria: { label: "Your profile page" } do %>
+                <span class="nav-icon" aria-hidden="true">👤</span>
+                <span class="nav-text">Profile</span>
+              <% end %>
+            </li>
+            
+            <% if current_user&.role&.role_name == "Admin" %>
+              <li class="nav-item">
+                <%= link_to admin_attendances_path, class: "nav-link", aria: { label: "Attendance management page" } do %>
+                  <span class="nav-icon" aria-hidden="true">✅</span>
+                  <span class="nav-text">Attendance</span>
+                <% end %>
+              </li>
 
-        <div class="sidebar-footer">
-          <%= link_to destroy_user_session_path, class: "nav-link" do %>
-            <span class="nav-icon">🚪</span>
-            <span class="nav-text">Sign Out</span>
-          <% end %>
-        </div>
-      </nav>
+              <li class="nav-item">
+                <%= link_to admin_users_path, class: "nav-link", aria: { label: "User management page" } do %>
+                  <span class="nav-icon" aria-hidden="true">👥</span>
+                  <span class="nav-text">Manage Users</span>
+                <% end %>
+              </li>
+            <% end %>
 
-      <!-- Main Content Area -->
-      <main class="main-content">
-        <% if flash.any? %>
-          <% flash.each do |key, value| %>
-            <section class="flash flash__<%= key %>">
-              <%= value.is_a?(String) ? value.html_safe : value.to_s %>
-            </section>
-          <% end %>
-        <% end %>
+            <li class="nav-item">
+              <%= link_to help_path, class: "nav-link", aria: { label: "Help and support page" } do %>
+                <span class="nav-icon" aria-hidden="true">❔</span>
+                <span class="nav-text">Help</span>
+              <% end %>
+            </li>
+          </ul>
 
+          <div class="sidebar-footer">
+            <%= link_to destroy_user_session_path, class: "nav-link", aria: { label: "Sign out of your account" } do %>
+              <span class="nav-icon" aria-hidden="true">🚪</span>
+              <span class="nav-text">Sign Out</span>
+            <% end %>
+          </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content" role="main" id="main-content">
+          <!-- Skip to main content link for keyboard users -->
+          <a href="#main-content" class="skip-link">Skip to main content</a>
+          
+          <%= yield %>
+        </main>
+      </div>
+    <% else %>
+      <!-- Layout without Sidebar (for logged-out users) -->
+      <main class="main-content-full" role="main" id="main-content">
         <%= yield %>
       </main>
-    </div>
+    <% end %>
   </body>
+
+  <script>
+    // Function to initialize dark mode toggle
+    function initializeDarkMode() {
+      const darkModeToggle = document.getElementById('dark-mode-toggle');
+      const toggleIcon = document.getElementById('toggle-icon');
+      const toggleText = document.getElementById('toggle-text');
+      const darkMode = localStorage.getItem('darkMode');
+
+      // Set initial state based on saved preference
+      if (darkMode === 'enabled') {
+        document.documentElement.classList.add('dark-mode');
+        if (toggleIcon) toggleIcon.textContent = '☀️';
+        if (toggleText) toggleText.textContent = 'Light Mode';
+      }
+
+      // Toggle dark mode
+      if (darkModeToggle) {
+        // Remove any existing listeners to prevent duplicates
+        const newToggle = darkModeToggle.cloneNode(true);
+        darkModeToggle.parentNode.replaceChild(newToggle, darkModeToggle);
+        
+        newToggle.addEventListener('click', function() {
+          document.documentElement.classList.toggle('dark-mode');
+          
+          let darkModeEnabled = document.documentElement.classList.contains('dark-mode');
+          
+          const icon = document.getElementById('toggle-icon');
+          const text = document.getElementById('toggle-text');
+          
+          if (darkModeEnabled) {
+            localStorage.setItem('darkMode', 'enabled');
+            if (icon) icon.textContent = '☀️';
+            if (text) text.textContent = 'Light Mode';
+          } else {
+            localStorage.setItem('darkMode', 'disabled');
+            if (icon) icon.textContent = '🌙';
+            if (text) text.textContent = 'Dark Mode';
+          }
+        });
+      }
+    }
+
+    // Function to highlight active navigation link (only runs if user is signed in)
+    function highlightActiveNav() {
+      const currentPath = window.location.pathname;
+      const navLinks = document.querySelectorAll('.nav-link');
+      
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        const href = link.getAttribute('href');
+        
+        // Check if the current path matches the link
+        if (href && (currentPath === href || currentPath.startsWith(href + '/'))) {
+          link.classList.add('active');
+          link.setAttribute('aria-current', 'page');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    // Run on initial page load
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeDarkMode();
+      // Only highlight navigation if sidebar exists (user is signed in)
+      if (document.querySelector('.sidebar')) {
+        highlightActiveNav();
+      }
+    });
+    
+    // Run on Turbo navigation (for Turbo/Turbolinks in Rails 7)
+    document.addEventListener('turbo:load', function() {
+      initializeDarkMode();
+      // Only highlight navigation if sidebar exists (user is signed in)
+      if (document.querySelector('.sidebar')) {
+        highlightActiveNav();
+      }
+    });
+    
+    // Fallback for older Turbolinks
+    document.addEventListener('turbolinks:load', function() {
+      initializeDarkMode();
+      // Only highlight navigation if sidebar exists (user is signed in)
+      if (document.querySelector('.sidebar')) {
+        highlightActiveNav();
+      }
+    });
+  </script>
+
+  <style>
+    /* Skip to main content link for keyboard accessibility */
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      background: #1a73e8;
+      color: white;
+      padding: 8px 16px;
+      text-decoration: none;
+      border-radius: 0 0 4px 0;
+      z-index: 10000;
+      font-weight: 600;
+    }
+    
+    .skip-link:focus {
+      top: 0;
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+    
+    .dark-mode .skip-link {
+      background: #2563eb;
+    }
+  </style>
 </html>

@@ -1,10 +1,10 @@
-# spec/features/events/create_event_spec.rb
+# spec/features/events/event_spec.rb
 require 'rails_helper'
 
 RSpec.describe 'Viewing all Events', type: :feature do
   before do
-    Role.create!(role_name: "Admin")
-    Role.create!(role_name: "Member")
+    Role.find_or_create_by!(role_name: "Admin")
+    Role.find_or_create_by!(role_name: "Member")
   end
 
   def login_admin!
@@ -43,8 +43,8 @@ RSpec.describe 'Viewing all Events', type: :feature do
     expect(page).to have_content("Discussing something.")
     expect(page).to have_content("Speaker Event")
     expect(page).to have_content("Dr. Test")
-    expect(page).to have_content("10-11-2026 04:00 AM")
-    expect(page).to have_content("10-11-2026 12:00 PM")
+    expect(page).to have_content("October 11, 2026 4:00 AM")
+    expect(page).to have_content("October 11, 2026 12:00 PM")
   end
 
   it 'does not show invalid or private events on index page' do
@@ -74,8 +74,8 @@ end
 
 RSpec.describe 'Creating an Event', type: :feature do
   before do
-    Role.create!(role_name: "Admin")
-    Role.create!(role_name: "Member")
+    Role.find_or_create_by!(role_name: "Admin")
+    Role.find_or_create_by!(role_name: "Member")
   end
 
   def login_admin!
@@ -126,8 +126,8 @@ end
 # testing event update
 RSpec.describe 'Updating an Event', type: :feature do
   before do
-    Role.create!(role_name: "Admin")
-    Role.create!(role_name: "Member")
+    Role.find_or_create_by!(role_name: "Admin")
+    Role.find_or_create_by!(role_name: "Member")
   end
 
   def login_admin!
@@ -203,8 +203,8 @@ end
 
 RSpec.describe 'Current and Past Events Display', type: :feature do
   before do
-    Role.create!(role_name: "Admin")
-    Role.create!(role_name: "Member")
+    Role.find_or_create_by!(role_name: "Admin")
+    Role.find_or_create_by!(role_name: "Member")
   end
 
   def login_admin!

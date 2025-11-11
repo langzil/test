@@ -38,7 +38,9 @@ Rails.application.configure do
   config.logger   = ActiveSupport::TaggedLogging.logger(STDOUT)
 
   # Change to "debug" to log everything (including potentially personally-identifiable information!)
-  config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info")
+  config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "debug")
+
+  config.action_cable.logger = Logger.new(STDOUT)
 
   # Prevent health checks from clogging up the logs.
   config.silence_healthcheck_path = "/up"
@@ -87,4 +89,9 @@ Rails.application.configure do
   #
   # Skip DNS rebinding protection for the default health check endpoint.
   # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  config.action_cable.url = "wss://staging-freedom-8b3ca5bd2cff.herokuapp.com/cable" # change this to app domain
+  config.action_cable.allowed_request_origins = [
+    "https://staging-freedom-8b3ca5bd2cff.herokuapp.com",
+    "http://staging-freedom-8b3ca5bd2cff.herokuapp.com"
+  ]
 end
