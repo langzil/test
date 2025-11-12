@@ -96,7 +96,7 @@
                         options_from_collection_for_select(@roles, :id, :role_name, user.role.id),
                         {},
                         { class: "role-select", id: "role-select-#{user.id}", 'aria-label': "Select new role for #{user.full_name}" } %>
-                    <button type="button" 
+                    <button type="button"
                             class="save-role-button"
                             id="save-role-btn-<%= user.id %>"
                             onclick="openRoleModal('<%= user.id %>', '<%= j(user.full_name) %>', '<%= user.role.role_name %>')"
@@ -104,6 +104,18 @@
                       Save Role
                     </button>
                   </div>
+                <% end %>
+                <% if user.id != current_user.id %>
+                  <button type="button"
+                          class="timeout-button"
+                          onclick="openTimeoutModal('<%= user.id %>', '<%= j(user.full_name) %>', <%= user.timed_out? %>)"
+                          aria-label="Timeout <%= user.full_name %>">
+                    <% if user.timed_out? %>
+                      Remove Timeout
+                    <% else %>
+                      Timeout User
+                    <% end %>
+                  </button>
                 <% end %>
               </td>
             </tr>
@@ -154,7 +166,7 @@
       <span class="role-modal-icon" aria-hidden="true">🔄</span>
       <h3 class="role-modal-title" id="modalTitle">Change User Role</h3>
     </div>
-    
+
     <div class="role-modal-body">
       <p class="role-modal-text" id="modalDescription">
         Are you sure you want to change <strong id="userNameToChange"></strong>'s role?
@@ -172,7 +184,7 @@
       </div>
       <p class="role-modal-subtext">This action will be logged for security purposes.</p>
     </div>
-    
+
     <div class="role-modal-actions">
       <button type="button" class="role-modal-button role-modal-cancel" onclick="closeRoleModal()">
         <span>Cancel</span>
@@ -180,6 +192,83 @@
       <button type="button" class="role-modal-button role-modal-confirm" onclick="confirmRoleChange()">
         <span aria-hidden="true">✓</span>
         <span>Confirm Change</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Timeout Modal -->
+<div id="timeoutModal" class="role-modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="timeoutModalTitle" aria-describedby="timeoutModalDescription">
+  <div class="role-modal-backdrop" aria-hidden="true"></div>
+  <div class="role-modal-content">
+    <div class="role-modal-header">
+      <span class="role-modal-icon" aria-hidden="true">⏱️</span>
+      <h3 class="role-modal-title" id="timeoutModalTitle">Timeout User</h3>
+    </div>
+
+    <div class="role-modal-body">
+      <p class="role-modal-text" id="timeoutModalDescription">
+        Set timeout duration for <strong id="userNameToTimeout"></strong>
+      </p>
+
+      <div class="timeout-form">
+        <label for="timeoutDuration" class="timeout-label">Timeout Duration:</label>
+        <select id="timeoutDuration" class="timeout-select" aria-label="Select timeout duration">
+          <option value="5">5 minutes</option>
+          <option value="15">15 minutes</option>
+          <option value="30">30 minutes</option>
+          <option value="60">1 hour</option>
+          <option value="180">3 hours</option>
+          <option value="360">6 hours</option>
+          <option value="720">12 hours</option>
+          <option value="1440">24 hours</option>
+          <option value="custom">Custom duration...</option>
+        </select>
+
+        <div id="customDurationInput" style="display: none; margin-top: 1rem;">
+          <label for="customMinutes" class="timeout-label">Custom duration (minutes):</label>
+          <input type="number" id="customMinutes" class="timeout-input" min="1" max="43200" placeholder="Enter minutes" aria-label="Custom timeout duration in minutes">
+        </div>
+      </div>
+
+      <p class="role-modal-subtext">User will not be able to post messages during this time.</p>
+    </div>
+
+    <div class="role-modal-actions">
+      <button type="button" class="role-modal-button role-modal-cancel" onclick="closeTimeoutModal()">
+        <span>Cancel</span>
+      </button>
+      <button type="button" class="role-modal-button role-modal-confirm" onclick="confirmTimeout()">
+        <span aria-hidden="true">✓</span>
+        <span>Confirm Timeout</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Remove Timeout Confirmation Modal -->
+<div id="removeTimeoutModal" class="role-modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="removeTimeoutModalTitle" aria-describedby="removeTimeoutModalDescription">
+  <div class="role-modal-backdrop" aria-hidden="true"></div>
+  <div class="role-modal-content">
+    <div class="role-modal-header">
+      <span class="role-modal-icon" aria-hidden="true">✓</span>
+      <h3 class="role-modal-title" id="removeTimeoutModalTitle">Remove Timeout</h3>
+    </div>
+
+    <div class="role-modal-body">
+      <p class="role-modal-text" id="removeTimeoutModalDescription">
+        Are you sure you want to remove the timeout for <strong id="userNameToRemoveTimeout"></strong>?
+      </p>
+      <p class="role-modal-subtext">The user will be able to post messages immediately.</p>
+    </div>
+
+    <div class="role-modal-actions">
+      <button type="button" class="role-modal-button role-modal-cancel" onclick="closeRemoveTimeoutModal()">
+        <span>Cancel</span>
+      </button>
+      <button type="button" class="role-modal-button role-modal-confirm" onclick="confirmRemoveTimeout()">
+        <span aria-hidden="true">✓</span>
+        <span>Confirm Removal</span>
       </button>
     </div>
   </div>
@@ -328,11 +417,217 @@
     setTimeout(() => announcement.remove(), 1000);
   }
   
+  // ============ TIMEOUT FUNCTIONALITY ============
+  let currentTimeoutUserId = null;
+  let timeoutLastFocusedElement = null;
+
+  function openTimeoutModal(userId, userName, isTimedOut) {
+    event.preventDefault();
+
+    if (isTimedOut) {
+      openRemoveTimeoutModal(userId, userName);
+      return;
+    }
+
+    timeoutLastFocusedElement = event.target;
+    currentTimeoutUserId = userId;
+
+    const modal = document.getElementById('timeoutModal');
+    const nameElement = document.getElementById('userNameToTimeout');
+    const durationSelect = document.getElementById('timeoutDuration');
+    const customInput = document.getElementById('customDurationInput');
+
+    nameElement.textContent = userName;
+    durationSelect.value = '30'; // Default to 30 minutes
+    customInput.style.display = 'none';
+
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+
+    setTimeout(() => {
+      const cancelBtn = modal.querySelector('.role-modal-cancel');
+      if (cancelBtn) {
+        cancelBtn.focus();
+      }
+      setupFocusTrap(modal);
+    }, 100);
+
+    announceToScreenReader('Timeout user dialog opened');
+  }
+
+  function closeTimeoutModal() {
+    const modal = document.getElementById('timeoutModal');
+    if (modal) {
+      modal.style.display = 'none';
+    }
+    document.body.style.overflow = 'auto';
+    currentTimeoutUserId = null;
+
+    if (timeoutLastFocusedElement) {
+      timeoutLastFocusedElement.focus();
+      timeoutLastFocusedElement = null;
+    }
+
+    announceToScreenReader('Timeout dialog closed');
+  }
+
+  function confirmTimeout() {
+    const durationSelect = document.getElementById('timeoutDuration');
+    const customMinutes = document.getElementById('customMinutes');
+    let duration = durationSelect.value;
+
+    if (duration === 'custom') {
+      duration = customMinutes.value;
+      if (!duration || duration < 1) {
+        alert('Please enter a valid duration in minutes.');
+        return;
+      }
+    }
+
+    if (currentTimeoutUserId) {
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = `/admin/user_timeouts`;
+
+      const csrfToken = document.querySelector('meta[name="csrf-token"]');
+      if (csrfToken) {
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'authenticity_token';
+        csrfInput.value = csrfToken.content;
+        form.appendChild(csrfInput);
+      }
+
+      const userIdInput = document.createElement('input');
+      userIdInput.type = 'hidden';
+      userIdInput.name = 'user_id';
+      userIdInput.value = currentTimeoutUserId;
+      form.appendChild(userIdInput);
+
+      const timeoutStartInput = document.createElement('input');
+      timeoutStartInput.type = 'hidden';
+      timeoutStartInput.name = 'user_timeout[timeout_start]';
+      timeoutStartInput.value = new Date().toISOString();
+      form.appendChild(timeoutStartInput);
+
+      const timeoutEndInput = document.createElement('input');
+      timeoutEndInput.type = 'hidden';
+      timeoutEndInput.name = 'user_timeout[timeout_end]';
+      const endTime = new Date(Date.now() + duration * 60000);
+      timeoutEndInput.value = endTime.toISOString();
+      form.appendChild(timeoutEndInput);
+
+      document.body.appendChild(form);
+      announceToScreenReader('Submitting timeout');
+      form.submit();
+    }
+
+    closeTimeoutModal();
+  }
+
+  function openRemoveTimeoutModal(userId, userName) {
+    timeoutLastFocusedElement = event.target;
+    currentTimeoutUserId = userId;
+
+    const modal = document.getElementById('removeTimeoutModal');
+    const nameElement = document.getElementById('userNameToRemoveTimeout');
+
+    nameElement.textContent = userName;
+
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+
+    setTimeout(() => {
+      const cancelBtn = modal.querySelector('.role-modal-cancel');
+      if (cancelBtn) {
+        cancelBtn.focus();
+      }
+      setupFocusTrap(modal);
+    }, 100);
+
+    announceToScreenReader('Remove timeout dialog opened');
+  }
+
+  function closeRemoveTimeoutModal() {
+    const modal = document.getElementById('removeTimeoutModal');
+    if (modal) {
+      modal.style.display = 'none';
+    }
+    document.body.style.overflow = 'auto';
+    currentTimeoutUserId = null;
+
+    if (timeoutLastFocusedElement) {
+      timeoutLastFocusedElement.focus();
+      timeoutLastFocusedElement = null;
+    }
+
+    announceToScreenReader('Remove timeout dialog closed');
+  }
+
+  function confirmRemoveTimeout() {
+    if (currentTimeoutUserId) {
+      // Find the active timeout for this user
+      fetch(`/admin/users/${currentTimeoutUserId}/timeout_id`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.timeout_id) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/admin/user_timeouts/${data.timeout_id}`;
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]');
+            if (csrfToken) {
+              const csrfInput = document.createElement('input');
+              csrfInput.type = 'hidden';
+              csrfInput.name = 'authenticity_token';
+              csrfInput.value = csrfToken.content;
+              form.appendChild(csrfInput);
+            }
+
+            const methodInput = document.createElement('input');
+            methodInput.type = 'hidden';
+            methodInput.name = '_method';
+            methodInput.value = 'delete';
+            form.appendChild(methodInput);
+
+            document.body.appendChild(form);
+            announceToScreenReader('Removing timeout');
+            form.submit();
+          }
+        })
+        .catch(error => {
+          console.error('Error removing timeout:', error);
+          alert('Failed to remove timeout. Please refresh and try again.');
+        });
+    }
+
+    closeRemoveTimeoutModal();
+  }
+
+  // Handle custom duration toggle
+  document.addEventListener('change', function(e) {
+    if (e.target.id === 'timeoutDuration') {
+      const customInput = document.getElementById('customDurationInput');
+      if (e.target.value === 'custom') {
+        customInput.style.display = 'block';
+      } else {
+        customInput.style.display = 'none';
+      }
+    }
+  });
+  // ============ END: TIMEOUT FUNCTIONALITY ============
+
   // Make functions global for onclick handlers
   window.openRoleModal = openRoleModal;
   window.closeRoleModal = closeRoleModal;
   window.confirmRoleChange = confirmRoleChange;
   window.closeToast = closeToast;
+  window.openTimeoutModal = openTimeoutModal;
+  window.closeTimeoutModal = closeTimeoutModal;
+  window.confirmTimeout = confirmTimeout;
+  window.openRemoveTimeoutModal = openRemoveTimeoutModal;
+  window.closeRemoveTimeoutModal = closeRemoveTimeoutModal;
+  window.confirmRemoveTimeout = confirmRemoveTimeout;
   
   // ============ PAGINATION, SEARCH, AND FILTER FUNCTIONALITY ============
   function initializePagination() {
@@ -544,18 +839,33 @@
       }, 4000);
     }
     
-    // Close modal when clicking backdrop
-    const backdrop = document.querySelector('.role-modal-backdrop');
-    if (backdrop) {
-      backdrop.addEventListener('click', closeRoleModal);
-    }
-    
-    // Close modal on Escape key
+    // Close modals when clicking backdrop
+    document.querySelectorAll('.role-modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', function() {
+        const modal = this.parentElement;
+        if (modal.id === 'roleChangeModal') {
+          closeRoleModal();
+        } else if (modal.id === 'timeoutModal') {
+          closeTimeoutModal();
+        } else if (modal.id === 'removeTimeoutModal') {
+          closeRemoveTimeoutModal();
+        }
+      });
+    });
+
+    // Close modals on Escape key
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
-        const modal = document.getElementById('roleChangeModal');
-        if (modal && modal.style.display === 'block') {
+        const roleModal = document.getElementById('roleChangeModal');
+        const timeoutModal = document.getElementById('timeoutModal');
+        const removeTimeoutModal = document.getElementById('removeTimeoutModal');
+
+        if (roleModal && roleModal.style.display === 'block') {
           closeRoleModal();
+        } else if (timeoutModal && timeoutModal.style.display === 'block') {
+          closeTimeoutModal();
+        } else if (removeTimeoutModal && removeTimeoutModal.style.display === 'block') {
+          closeRemoveTimeoutModal();
         }
       }
     });

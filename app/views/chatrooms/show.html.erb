@@ -65,7 +65,7 @@
   /* Modern Chat Bubble Styles */
   .message-wrapper {
     display: flex;
-    margin-bottom: 1rem;
+    margin-bottom: 0.5rem;
     animation: fadeIn 0.3s ease-in;
   }
 
@@ -101,7 +101,7 @@
   }
 
   .message-bubble {
-    padding: 0.75rem 1rem;
+    padding: 0.5rem 0.75rem;
     border-radius: 1rem;
     word-wrap: break-word;
     position: relative;
@@ -283,8 +283,8 @@
 
   <!-- Scrollable Messages Area -->
   <%= turbo_stream_from @chatroom, :messages %>
-  
-  <div class="messages-container">
+
+  <div class="messages-container" data-current-user-id="<%= current_user&.id %>">
     <div id="<%= dom_id(@chatroom, :messages) %>">
       <%= render @messages %>
     </div>
@@ -314,20 +314,56 @@
 <script>
   document.addEventListener('turbo:load', () => {
     const messagesContainer = document.querySelector('.messages-container');
-    
+    const currentUserId = messagesContainer?.dataset.currentUserId;
+
+    function updateMessageStyles() {
+      if (!currentUserId) return;
+
+      // Update all messages to have correct styling based on current user
+      document.querySelectorAll('.message-wrapper').forEach(messageWrapper => {
+        const messageUserId = messageWrapper.dataset.messageUserId;
+        const isOwnMessage = messageUserId === currentUserId;
+
+        // Update wrapper classes
+        if (isOwnMessage) {
+          messageWrapper.classList.remove('message-incoming');
+          messageWrapper.classList.add('message-outgoing');
+        } else {
+          messageWrapper.classList.remove('message-outgoing');
+          messageWrapper.classList.add('message-incoming');
+        }
+
+        // Update bubble classes
+        const bubble = messageWrapper.querySelector('.message-bubble');
+        if (bubble) {
+          if (isOwnMessage) {
+            bubble.classList.remove('bubble-incoming');
+            bubble.classList.add('bubble-outgoing');
+          } else {
+            bubble.classList.remove('bubble-outgoing');
+            bubble.classList.add('bubble-incoming');
+          }
+        }
+      });
+    }
+
     function scrollToBottom() {
       if (messagesContainer) {
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
       }
     }
-    
-    // Scroll on load
+
+    // Update styles and scroll on load
+    updateMessageStyles();
     scrollToBottom();
-    
+
     // Watch for new messages
-    const observer = new MutationObserver(scrollToBottom);
+    const observer = new MutationObserver(() => {
+      updateMessageStyles();
+      scrollToBottom();
+    });
     const messagesDiv = document.querySelector('#<%= dom_id(@chatroom, :messages) %>');
-    
+
     if (messagesDiv) {
       observer.observe(messagesDiv, { childList: true, subtree: true });
     }
