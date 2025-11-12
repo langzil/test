@@ -1,4 +1,4 @@
-/* Sidebar Navigation Styles - Improved Design with WCAG Compliance */
+/* Sidebar Navigation Styles - Improved Design with WCAG Compliance - Maroon Theme */
 
 * {
   margin: 0;
@@ -20,7 +20,7 @@ body {
 /* Sidebar Styles */
 .sidebar {
   width: 280px;
-  background: linear-gradient(180deg, #1e3a8a 0%, #1e40af 100%);
+  background: linear-gradient(180deg, #600000 0%, #800000 100%);
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -54,7 +54,7 @@ body {
 /* Sidebar Header */
 .sidebar-header {
   padding: 28px 24px;
-  background: rgba(0, 0, 0, 0.2);
+  background: #a00000;
   border-bottom: 2px solid rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(10px);
 }
@@ -84,7 +84,7 @@ body {
   display: flex;
   align-items: center;
   padding: 14px 16px;
-  color: #e0e7ff;
+  color: #f4e4e4;
   text-decoration: none;
   border-radius: 10px;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
@@ -103,7 +103,7 @@ body {
 
 /* Focus State for Keyboard Navigation - WCAG Compliant */
 .nav-link:focus {
-  outline: 3px solid #fbbf24;
+  outline: 3px solid #ffb347;
   outline-offset: 2px;
   background: rgba(255, 255, 255, 0.15);
   color: #ffffff;
@@ -111,10 +111,10 @@ body {
 
 /* Active State */
 .nav-link.active {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  background: linear-gradient(135deg, #c00000 0%, #800000 100%);
   color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+  box-shadow: 0 4px 12px rgba(192, 0, 0, 0.4);
 }
 
 .nav-link.active::before {
@@ -125,7 +125,7 @@ body {
   transform: translateY(-50%);
   width: 4px;
   height: 70%;
-  background: #fbbf24;
+  background: #ffb347;
   border-radius: 0 4px 4px 0;
 }
 
@@ -154,7 +154,7 @@ body {
 .sidebar-footer {
   padding: 16px 12px 20px;
   border-top: 2px solid rgba(255, 255, 255, 0.15);
-  background: rgba(0, 0, 0, 0.15);
+  background: #a00000;
 }
 
 .sidebar-footer .nav-link {
@@ -168,7 +168,7 @@ body {
 }
 
 .sidebar-footer .nav-link:focus {
-  outline: 3px solid #fbbf24;
+  outline: 3px solid #ffb347;
   outline-offset: 2px;
 }
 
@@ -300,17 +300,17 @@ body {
 
 /* Dark Mode Enhancements */
 .dark-mode .sidebar {
-  background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  background: linear-gradient(180deg, #330000 0%, #4d0000 100%);
   box-shadow: 4px 0 16px rgba(0, 0, 0, 0.4);
 }
 
 .dark-mode .sidebar-header {
-  background: rgba(0, 0, 0, 0.3);
+  background: #660000;
   border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
 .dark-mode .nav-link {
-  color: #cbd5e1;
+  color: #d4a4a4;
 }
 
 .dark-mode .nav-link:hover {
@@ -319,20 +319,20 @@ body {
 }
 
 .dark-mode .nav-link:focus {
-  outline-color: #60a5fa;
+  outline-color: #ff9966;
 }
 
 .dark-mode .nav-link.active {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.5);
+  background: linear-gradient(135deg, #4d0000 0%, #330000 100%);
+  box-shadow: 0 4px 12px rgba(77, 0, 0, 0.5);
 }
 
 .dark-mode .nav-link.active::before {
-  background: #60a5fa;
+  background: #ff9966;
 }
 
 .dark-mode .sidebar-footer {
-  background: rgba(0, 0, 0, 0.25);
+  background: #660000;
   border-top-color: rgba(255, 255, 255, 0.1);
 }
 
