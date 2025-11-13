@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title>GoogleOauthDevise</title>
+    <title><%= content_for?(:title) ? yield(:title) : "Young Americans for Freedom" %></title>
+
+    <%= favicon_link_tag asset_path('yaf_logo.png') %>
 
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
