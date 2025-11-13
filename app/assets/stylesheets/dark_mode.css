@@ -78,7 +78,7 @@
 }
 
 .profile-card:focus-within {
-  outline: 3px solid #800000;
+  outline: 3px solid #1a73e8;
   outline-offset: 2px;
 }
 
@@ -134,7 +134,7 @@
 
 .edit-phone-btn {
   padding: 6px 16px;
-  background-color: #800000;
+  background-color: #1a73e8;
   color: white;
   border: none;
   border-radius: 6px;
@@ -145,7 +145,7 @@
 }
 
 .edit-phone-btn:hover {
-  background-color: #990000;
+  background-color: #155ab6;
   transform: translateY(-1px);
 }
 
@@ -154,7 +154,7 @@
 }
 
 .edit-phone-btn:focus {
-  outline: 3px solid #800000;
+  outline: 3px solid #1a73e8;
   outline-offset: 2px;
 }
 
@@ -173,7 +173,7 @@
 }
 
 .phone-input-field:focus {
-  border-color: #800000;
+  border-color: #1a73e8;
   outline: none;
 }
 
@@ -231,7 +231,7 @@
   height: 150px;
   border-radius: 50%;
   object-fit: cover;
-  border: 4px solid #800000;
+  border: 4px solid #1a73e8;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
@@ -239,11 +239,11 @@
   width: 150px;
   height: 150px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #800000 0%, #a52a2a 100%);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 4px solid #800000;
+  border: 4px solid #1a73e8;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
@@ -264,14 +264,14 @@
   display: block;
   font-size: 3.5rem;
   font-weight: bold;
-  color: #800000;
+  color: #1a73e8;
   line-height: 1;
   margin-bottom: 8px;
 }
 
 /* Dark Mode */
 .dark-mode .role-value {
-  color: #cc6666;
+  color: #64b5f6;
 }
 
 .dark-mode .role-label {
@@ -288,7 +288,7 @@
   display: block;
   font-size: 3.5rem;
   font-weight: bold;
-  color: #800000;
+  color: #1a73e8;
   line-height: 1;
   margin-bottom: 8px;
 }
@@ -345,14 +345,14 @@
   padding: 15px;
   margin-bottom: 10px;
   border-radius: 5px;
-  border-left: 4px solid #800000;
+  border-left: 4px solid #1a73e8;
 }
 
 /* Accessibility: Focus Indicators */
 .profile-card:focus,
 button:focus,
 a:focus {
-  outline: 3px solid #800000;
+  outline: 3px solid #1a73e8;
   outline-offset: 2px;
 }
 
@@ -411,16 +411,16 @@ a:focus {
 }
 
 .dark-mode .sidebar-header {
-  background-color: #660000;
+  background-color: #600000;
   border-bottom: 1px solid #444;
 }
 
 .dark-mode .sidebar-header h2 {
-  color: #ffffff;
+  color: #e0e0e0;
 }
 
 .dark-mode .nav-link {
-  color: #cc6666;
+  color: #e0e0e0;
 }
 
 .dark-mode .nav-link:hover {
@@ -428,11 +428,11 @@ a:focus {
 }
 
 .dark-mode .nav-link.active {
-  background-color: #4d0000;
+  background-color: #1976d2;
 }
 
 .dark-mode .sidebar-footer {
-  background-color: #660000;
+  background-color: #600000;
   border-top: 1px solid #444;
 }
 
@@ -471,11 +471,11 @@ a:focus {
 
 /* Headings */
 .dark-mode .page-title {
-  color: #cc6666;
+  color: #64b5f6;
 }
 
 .dark-mode .current-events-heading {
-  color: #cc6666;
+  color: #64b5f6;
 }
 
 .dark-mode .past-events-heading {
@@ -490,7 +490,7 @@ a:focus {
 
 /* Links */
 .dark-mode .action-link {
-  color: #cc6666;
+  color: #64b5f6;
 }
 
 .dark-mode .action-link.delete {
@@ -499,11 +499,11 @@ a:focus {
 
 /* Buttons */
 .dark-mode .new-event-button {
-  background-color: #990000;
+  background-color: #1976d2;
 }
 
 .dark-mode .new-event-button:hover {
-  background-color: #800000;
+  background-color: #1565c0;
 }
 
 .dark-mode .check-in-button {
@@ -530,7 +530,7 @@ a:focus {
 .dark-mode input:focus,
 .dark-mode textarea:focus,
 .dark-mode select:focus {
-  border-color: #cc6666;
+  border-color: #64b5f6;
   outline: none;
 }
 
@@ -540,7 +540,7 @@ a:focus {
 }
 
 .dark-mode .flash__notice {
-  color: #cc6666;
+  color: #64b5f6;
 }
 
 .dark-mode .flash__success {
@@ -580,11 +580,11 @@ a:focus {
 }
 
 .dark-mode .role-badge {
-  background-color: #990000;
+  background-color: #1976d2;
 }
 
 .dark-mode .points-value {
-  color: #cc6666;
+  color: #64b5f6;
 }
 
 .dark-mode .points-label {
@@ -606,12 +606,12 @@ a:focus {
 }
 
 .dark-mode .profile-card:focus-within {
-  outline-color: #cc6666;
+  outline-color: #64b5f6;
 }
 
 .dark-mode .event-item {
   background-color: #2d2d2d;
-  border-left: 4px solid #990000;
+  border-left: 4px solid #1976d2;
 }
 
 .dark-mode hr {
@@ -620,15 +620,15 @@ a:focus {
 
 /* Dark Mode - Phone Edit Button and Form */
 .dark-mode .edit-phone-btn {
-  background-color: #990000;
+  background-color: #1976d2;
 }
 
 .dark-mode .edit-phone-btn:hover {
-  background-color: #800000;
+  background-color: #1565c0;
 }
 
 .dark-mode .edit-phone-btn:focus {
-  outline-color: #cc6666;
+  outline-color: #64b5f6;
 }
 
 .dark-mode .phone-input-field {
@@ -638,7 +638,7 @@ a:focus {
 }
 
 .dark-mode .phone-input-field:focus {
-  border-color: #cc6666;
+  border-color: #64b5f6;
 }
 
 .dark-mode .save-phone-btn {

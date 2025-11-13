@@ -25,11 +25,11 @@
 
 /* Quick Navigation */
 .help-quick-nav {
-  background: linear-gradient(135deg, #800000 0%, #a52a2a 100%);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   padding: 24px;
   border-radius: 12px;
   margin-bottom: 48px;
-  box-shadow: 0 4px 12px rgba(128, 0, 0, 0.3);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
 }
 
 .quick-nav-title {
@@ -81,7 +81,7 @@
   align-items: center;
   gap: 12px;
   padding-bottom: 12px;
-  border-bottom: 3px solid #800000;
+  border-bottom: 3px solid #1a73e8;
 }
 
 .section-icon {
@@ -105,14 +105,14 @@
 }
 
 .help-card:focus-within {
-  outline: 3px solid #800000;
+  outline: 3px solid #1a73e8;
   outline-offset: 2px;
 }
 
 /* Admin-specific cards */
 .help-card-admin {
-  border-left: 4px solid #800000;
-  background: linear-gradient(to right, #ffeeee 0%, white 50px);
+  border-left: 4px solid #ff0000;
+  background: linear-gradient(to right, #ffe5e5 0%, white 50px);
 }
 
 /* Help Card Title */
@@ -132,7 +132,7 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  background: linear-gradient(135deg, #800000 0%, #600000 100%);
+  background: linear-gradient(135deg, #1a73e8 0%, #004ba0 100%);
   color: white;
   border-radius: 50%;
   font-size: 1.25rem;
@@ -141,7 +141,7 @@
 }
 
 .admin-badge {
-  background: linear-gradient(135deg, #cc6666 0%, #800000 100%);
+  background: linear-gradient(135deg, #ff8181 0%, #f50000 100%);
   color: white;
   padding: 6px 14px;
   border-radius: 20px;
@@ -186,7 +186,7 @@
 }
 
 .help-steps li strong {
-  color: #800000;
+  color: #1a73e8;
   font-weight: 600;
 }
 
@@ -216,8 +216,8 @@
 }
 
 .help-note {
-  background: #fff5f5;
-  border-left: 4px solid #800000;
+  background: #e3f2fd;
+  border-left: 4px solid #2196f3;
 }
 
 .help-warning {
@@ -245,7 +245,7 @@
 }
 
 .help-note strong {
-  color: #800000;
+  color: #1565c0;
 }
 
 .help-warning strong {
@@ -280,7 +280,7 @@
 .help-tip-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-  border-color: #800000;
+  border-color: #1a73e8;
 }
 
 .tip-card-icon {
@@ -308,12 +308,12 @@
 }
 
 .help-contact-card {
-  background: linear-gradient(135deg, #800000 0%, #600000 100%);
+  background: linear-gradient(135deg, #1a73e8 0%, #004ba0 100%);
   color: white;
   padding: 48px;
   border-radius: 12px;
   text-align: center;
-  box-shadow: 0 4px 16px rgba(128, 0, 0, 0.3);
+  box-shadow: 0 4px 16px rgba(26, 115, 232, 0.3);
 }
 
 .help-contact-title {
@@ -338,7 +338,7 @@
 
 .help-contact-button {
   background: white;
-  color: #800000;
+  color: #1a73e8;
   padding: 14px 32px;
   border-radius: 50px;
   text-decoration: none;
@@ -379,7 +379,7 @@ html {
   left: -9999px;
   z-index: 999;
   padding: 1em;
-  background-color: #800000;
+  background-color: #1a73e8;
   color: white;
   text-decoration: none;
 }
@@ -450,7 +450,7 @@ html {
 
 .dark-mode .help-section-title {
   color: #e0e0e0;
-  border-bottom-color: #cc6666;
+  border-bottom-color: #64b5f6;
 }
 
 .dark-mode .help-card {
@@ -459,8 +459,8 @@ html {
 }
 
 .dark-mode .help-card-admin {
-  background: linear-gradient(to right, #4a2020 0%, #2d2d2d 50px);
-  border-left-color: #cc6666;
+  background: linear-gradient(to right, #3a1a1a 0%, #2d2d2d 50px);
+  border-left-color: #ff0000;
 }
 
 .dark-mode .help-card-title {
@@ -480,7 +480,7 @@ html {
 }
 
 .dark-mode .help-steps li strong {
-  color: #cc6666;
+  color: #64b5f6;
 }
 
 .dark-mode .help-tip {
@@ -489,8 +489,8 @@ html {
 }
 
 .dark-mode .help-note {
-  background: #4a2020;
-  border-left-color: #cc6666;
+  background: #1a2a3a;
+  border-left-color: #64b5f6;
 }
 
 .dark-mode .help-warning {
@@ -509,7 +509,7 @@ html {
 }
 
 .dark-mode .help-note strong {
-  color: #cc6666;
+  color: #64b5f6;
 }
 
 .dark-mode .help-warning strong {
@@ -522,7 +522,7 @@ html {
 }
 
 .dark-mode .help-tip-card:hover {
-  border-color: #cc6666;
+  border-color: #64b5f6;
 }
 
 .dark-mode .tip-card-title {
@@ -534,12 +534,12 @@ html {
 }
 
 .dark-mode .help-contact-card {
-  background: linear-gradient(135deg, #990000 0%, #660000 100%);
+  background: linear-gradient(135deg, #1565c0 0%, #003d82 100%);
 }
 
 .dark-mode .help-contact-button {
   background: #e0e0e0;
-  color: #990000;
+  color: #1565c0;
 }
 
 .dark-mode .help-contact-button-secondary {

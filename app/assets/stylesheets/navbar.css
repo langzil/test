@@ -1,4 +1,4 @@
-/* Sidebar Navigation Styles - Improved Design with WCAG Compliance - Maroon Theme */
+/* Sidebar Navigation Styles - Improved Design with WCAG Compliance */
 
 * {
   margin: 0;
@@ -20,7 +20,7 @@ body {
 /* Sidebar Styles */
 .sidebar {
   width: 280px;
-  background: linear-gradient(180deg, #600000 0%, #800000 100%);
+  background: linear-gradient(180deg, #800000 0%, #a00000 100%);
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -54,7 +54,7 @@ body {
 /* Sidebar Header */
 .sidebar-header {
   padding: 28px 24px;
-  background: #a00000;
+  background: rgba(0, 0, 0, 0.2);
   border-bottom: 2px solid rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(10px);
 }
@@ -103,7 +103,7 @@ body {
 
 /* Focus State for Keyboard Navigation - WCAG Compliant */
 .nav-link:focus {
-  outline: 3px solid #ffb347;
+  outline: 3px solid #60a5fa;
   outline-offset: 2px;
   background: rgba(255, 255, 255, 0.15);
   color: #ffffff;
@@ -125,7 +125,7 @@ body {
   transform: translateY(-50%);
   width: 4px;
   height: 70%;
-  background: #ffb347;
+  background: #60a5fa;
   border-radius: 0 4px 4px 0;
 }
 
@@ -154,7 +154,7 @@ body {
 .sidebar-footer {
   padding: 16px 12px 20px;
   border-top: 2px solid rgba(255, 255, 255, 0.15);
-  background: #a00000;
+  background: rgba(0, 0, 0, 0.15);
 }
 
 .sidebar-footer .nav-link {
@@ -168,7 +168,7 @@ body {
 }
 
 .sidebar-footer .nav-link:focus {
-  outline: 3px solid #ffb347;
+  outline: 3px solid #60a5fa;
   outline-offset: 2px;
 }
 
@@ -300,12 +300,12 @@ body {
 
 /* Dark Mode Enhancements */
 .dark-mode .sidebar {
-  background: linear-gradient(180deg, #330000 0%, #4d0000 100%);
+  background: linear-gradient(180deg, #4d0000 0%, #660000 100%);
   box-shadow: 4px 0 16px rgba(0, 0, 0, 0.4);
 }
 
 .dark-mode .sidebar-header {
-  background: #660000;
+  background: rgba(0, 0, 0, 0.3);
   border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
@@ -315,24 +315,24 @@ body {
 
 .dark-mode .nav-link:hover {
   background: rgba(255, 255, 255, 0.1);
-  color: #f1f5f9;
+  color: #ffffff;
 }
 
 .dark-mode .nav-link:focus {
-  outline-color: #ff9966;
+  outline-color: #60a5fa;
 }
 
 .dark-mode .nav-link.active {
-  background: linear-gradient(135deg, #4d0000 0%, #330000 100%);
-  box-shadow: 0 4px 12px rgba(77, 0, 0, 0.5);
+  background: linear-gradient(135deg, #990000 0%, #660000 100%);
+  box-shadow: 0 4px 12px rgba(153, 0, 0, 0.5);
 }
 
 .dark-mode .nav-link.active::before {
-  background: #ff9966;
+  background: #60a5fa;
 }
 
 .dark-mode .sidebar-footer {
-  background: #660000;
+  background: rgba(0, 0, 0, 0.25);
   border-top-color: rgba(255, 255, 255, 0.1);
 }
 
