@@ -35,6 +35,13 @@ class Admin::UsersController < ApplicationController
     end
   end
 
+  def timeout_id
+    @user = User.find(params[:id])
+    active_timeout = @user.active_timeout
+
+    render json: { timeout_id: active_timeout&.id }
+  end
+
   private
 
   def require_admin

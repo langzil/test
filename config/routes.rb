@@ -39,7 +39,11 @@ Rails.application.routes.draw do
   end
   
   namespace :admin do
-    resources :users, only: [:index, :update]
+    resources :users, only: [:index, :update] do
+      member do
+        get :timeout_id
+      end
+    end
     resources :message_flags, only: [:index, :update, :destroy]
     resources :user_timeouts, only: [:create, :destroy]
   end

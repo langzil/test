@@ -43,8 +43,8 @@ RSpec.describe 'Viewing all Events', type: :feature do
     expect(page).to have_content("Discussing something.")
     expect(page).to have_content("Speaker Event")
     expect(page).to have_content("Dr. Test")
-    expect(page).to have_content("October 11, 2026 4:00 AM")
-    expect(page).to have_content("October 11, 2026 12:00 PM")
+    expect(page).to have_content("October 11, 2026 9:00 AM")
+    expect(page).to have_content("October 11, 2026 5:00 PM")
   end
 
   it 'does not show invalid or private events on index page' do

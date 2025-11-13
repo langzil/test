@@ -67,7 +67,7 @@
   /* Modern Chat Bubble Styles */
   .message-wrapper {
     display: flex;
-    margin-bottom: 1rem;
+    margin-bottom: 0.5rem;
     animation: fadeIn 0.3s ease-in;
   }
 
@@ -103,7 +103,7 @@
   }
 
   .message-bubble {
-    padding: 0.75rem 1rem;
+    padding: 0.5rem 0.75rem;
     border-radius: 1rem;
     word-wrap: break-word;
     position: relative;
@@ -286,8 +286,8 @@
 
   <!-- Scrollable Messages Area -->
   <%= turbo_stream_from @chatroom, :messages %>
-  
-  <div class="messages-container">
+
+  <div class="messages-container" data-current-user-id="<%= current_user&.id %>">
     <div id="<%= dom_id(@chatroom, :messages) %>">
       <%= render @messages %>
     </div>
@@ -387,7 +387,7 @@
     });
     
     const messagesDiv = document.querySelector('#<%= dom_id(@chatroom, :messages) %>');
-    
+
     if (messagesDiv) {
       observer.observe(messagesDiv, { childList: true, subtree: true });
     }
