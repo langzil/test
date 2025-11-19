@@ -35,11 +35,19 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>
         <%= f.label :event_start, "Event start", class: "form-label" %>
-        <%= f.datetime_field :event_start, class: "form-input", id: "event_start", required: true %>
+        <%= f.datetime_field :event_start, 
+            value: (event.event_start&.in_time_zone('Central Time (US & Canada)')&.strftime('%Y-%m-%dT%H:%M')),
+            class: "form-input", 
+            id: "event_start", 
+            required: true %>
       </div>
       <div>
         <%= f.label :event_finish, "Event finish", class: "form-label" %>
-        <%= f.datetime_field :event_finish, class: "form-input", id: "event_finish", required: true %>
+        <%= f.datetime_field :event_finish, 
+            value: (event.event_finish&.in_time_zone('Central Time (US & Canada)')&.strftime('%Y-%m-%dT%H:%M')),
+            class: "form-input", 
+            id: "event_finish", 
+            required: true %>
       </div>
     </div>
 
