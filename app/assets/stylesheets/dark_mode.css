@@ -411,7 +411,7 @@ a:focus {
 }
 
 .dark-mode .sidebar-header {
-  background-color: #252525;
+  background-color: #600000;
   border-bottom: 1px solid #444;
 }
 
@@ -420,7 +420,7 @@ a:focus {
 }
 
 .dark-mode .nav-link {
-  color: #64b5f6;
+  color: #e0e0e0;
 }
 
 .dark-mode .nav-link:hover {
@@ -432,7 +432,7 @@ a:focus {
 }
 
 .dark-mode .sidebar-footer {
-  background-color: #252525;
+  background-color: #600000;
   border-top: 1px solid #444;
 }
 

@@ -128,13 +128,12 @@ class MessagesController < ApplicationController
   end
 
   def broadcast_message(message)
-    # We can't broadcast with current_user context, so we'll use a simpler approach
-    # The partial will need to work without current_user in broadcast context
+    # Broadcast without current_user - client-side JS will handle styling based on data-message-user-id
     message.broadcast_append_to(
       [ message.chatroom, :messages ],
       target: dom_id(message.chatroom, :messages),
       partial: "messages/message",
-      locals: { message: message, current_user: nil }
+      locals: { message: message }
     )
   end
 end
